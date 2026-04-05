@@ -12,267 +12,190 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
 
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], section.main, .block-container {
-    background: #fafcff !important;
-    background-image: 
-        radial-gradient(at 0% 0%, hsla(210, 100%, 97%, 1) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, hsla(250, 100%, 98%, 1) 0px, transparent 50%) !important;
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], .block-container {
+    background-color: #ffffff !important;
     font-family: 'Inter', sans-serif !important;
-    color: #0f172a !important;
+    color: #555555 !important;
 }
+
 [data-testid="stSidebar"] { display: none !important; }
-[data-testid="stHeader"]  { background: transparent !important; }
+[data-testid="stHeader"] { background: transparent !important; }
+.stDeployButton { display: none !important; }
 
 .block-container {
-    padding: 2.5rem 2rem 4rem !important;
-    max-width: 1060px !important;
-    margin: 0 auto !important;
+    padding: 2rem 2rem 4rem !important;
+    max-width: 1000px !important;
 }
 
-.hero {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    border-radius: 24px;
-    padding: 48px 40px;
-    margin-bottom: 36px;
-    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,1);
-    text-align: center;
-}
-.hero-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    font-weight: 800;
-    background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin: 0 0 12px;
-    letter-spacing: -1px;
-}
-.hero-sub {
-    font-size: clamp(0.95rem, 2.5vw, 1.1rem);
-    color: #64748b;
-    margin: 0;
-    font-weight: 400;
-    line-height: 1.6;
-}
-
-.section-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 24px;
-    margin-top: 8px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    letter-spacing: -0.3px;
-}
-.section-title span.dot {
-    width: 6px; height: 20px;
-    border-radius: 4px;
-    background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
-    display: inline-block;
-    box-shadow: 0 2px 6px rgba(37,99,235,0.4);
-}
-
-.algo-info {
-    background: linear-gradient(135deg, #f0f9ff 0%, #f4f4f5 100%);
-    border: 1px solid #e2e8f0;
-    border-left: 4px solid #0ea5e9;
-    border-radius: 12px;
-    padding: 16px 20px;
-    font-size: 0.95rem;
-    color: #334155;
-    line-height: 1.6;
-    margin-top: 16px;
-    margin-bottom: 24px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
-}
-
-[data-testid="stDataFrame"], 
-[data-testid="stDataEditor"] {
-    background-color: #ffffff !important;
-    border: 1px solid #e2e8f0 !important;
+/* CARDS */
+[data-testid="stVerticalBlockBorderWrapper"] {
     border-radius: 12px !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.03) !important;
+    border: none !important;
+    background: #ffffff !important;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03) !important;
+    margin-bottom: 24px !important;
 }
-[data-testid="stDataFrame"] > div, 
-[data-testid="stDataEditor"] > div {
-    background-color: #ffffff !important;
-}
-[data-testid="stDataFrame"] th, 
-[data-testid="stDataEditor"] th {
-    background-color: #f8fafc !important;
-    color: #334155 !important;
-    font-family: 'Inter', sans-serif !important;
-    font-weight: 600 !important;
-}
-[data-testid="stDataFrame"] td, 
-[data-testid="stDataEditor"] td {
-    color: #475569 !important;
-    font-family: 'Inter', sans-serif !important;
+[data-testid="stVerticalBlockBorderWrapper"] > div {
+    padding: 24px !important;
 }
 
-.custom-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    background-color: #ffffff;
+/* HERO SECTION */
+.hero {
+    background: linear-gradient(135deg, #4FC3F7 0%, #9575CD 100%);
     border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
-    font-family: 'Inter', sans-serif;
-    font-size: 0.95rem;
-    margin-top: 10px;
-    border: 1px solid #e2e8f0;
-}
-.custom-table th {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-weight: 600;
-    padding: 14px 20px;
-    text-align: left;
-    border-bottom: 2px solid #e2e8f0;
-}
-.custom-table td {
-    padding: 14px 20px;
-    color: #334155;
-    border-bottom: 1px solid #f1f5f9;
-    transition: background-color 0.2s ease;
-}
-.custom-table tr:last-child td {
-    border-bottom: none;
-}
-.custom-table tr:hover td {
-    background-color: #f8fafc;
-}
-
-.section-card {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 20px;
-    padding: 32px 36px;
-    margin-bottom: 28px;
-    box-shadow: 0 10px 30px -10px rgba(0,0,0,0.04), 0 1px 3px rgba(0,0,0,0.02);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-.section-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 15px 35px -10px rgba(0,0,0,0.06), 0 3px 6px rgba(0,0,0,0.02);
-}
-
-.metrics-row {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-}
-.metric-box {
-    flex: 1;
-    min-width: 140px;
-    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 24px 16px;
+    padding: 40px 32px;
     text-align: center;
-    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 2px 4px -2px rgba(0,0,0,0.02);
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s;
+    color: #ffffff;
+    box-shadow: 0 8px 24px rgba(79, 195, 247, 0.2);
+    margin-bottom: 32px;
 }
-.metric-box:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 20px -8px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
-    border-color: #cbd5e1;
-}
-.metric-val {
+.hero h1 {
     font-family: 'Outfit', sans-serif;
-    font-size: 2.8rem;
-    font-weight: 800;
-    background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    line-height: 1.1;
-    margin-bottom: 8px;
-}
-.metric-lbl {
-    font-size: 0.75rem;
-    color: #64748b;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+    font-size: 2.6rem;
+    margin: 0;
+    color: #ffffff !important;
 }
-
-.info-note {
-    font-size: 0.85rem;
-    color: #64748b;
-    margin-top: 10px;
-    padding-left: 4px;
-    display: block;
+.hero p {
+    font-size: 1.1rem;
+    color: #ffffff !important;
+    opacity: 0.95;
+    margin-top: 8px;
     font-weight: 500;
 }
 
+/* HEADINGS inside cards */
+h3 {
+    font-family: 'Outfit', sans-serif !important;
+    color: #4FC3F7 !important;
+    font-weight: 700 !important;
+    font-size: 1.4rem !important;
+    margin-bottom: 20px !important;
+}
+p, span, div, label {
+    color: #555555 !important;
+}
+
+/* BUTTONS */
 .stButton > button {
-    border-radius: 12px !important;
+    border-radius: 8px !important;
     font-family: 'Inter', sans-serif !important;
     font-weight: 600 !important;
     font-size: 0.95rem !important;
-    border: 1px solid #e2e8f0 !important;
-    background: #ffffff !important;
-    color: #334155 !important;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.02) !important;
-    padding: 10px 24px !important;
-    height: auto !important;
-}
-.stButton > button[data-testid="baseButton-primary"] {
-    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
-    color: white !important;
+    transition: all 0.2s ease !important;
     border: none !important;
-    box-shadow: 0 4px 12px rgba(37,99,235,0.2) !important;
 }
-.stButton > button:hover {
-    box-shadow: 0 8px 16px rgba(0,0,0,0.06) !important;
-    transform: translateY(-2px) !important;
+/* Primary Button (Run) */
+.stButton > button[data-testid="baseButton-primary"] {
+    background: #4DB6AC !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(77, 182, 172, 0.3) !important;
+    padding: 10px 24px !important;
 }
 .stButton > button[data-testid="baseButton-primary"]:hover {
-    box-shadow: 0 8px 20px rgba(37,99,235,0.3) !important;
-    transform: translateY(-2px) scale(1.01) !important;
+    background: #26A69A !important;
+    transform: translateY(-1px) !important;
+}
+/* Secondary Buttons */
+.stButton > button[data-testid="baseButton-secondary"] {
+    background: #E1F5FE !important;
+    color: #2196F3 !important;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.02) !important;
+}
+.stButton > button[data-testid="baseButton-secondary"]:hover {
+    background: #B3E5FC !important;
+    transform: translateY(-1px) !important;
 }
 
-label { font-weight: 600 !important; color: #1e293b !important; font-size: 0.95rem !important; }
+/* DATA EDITOR & TABLE */
+[data-testid="stDataFrame"], [data-testid="stDataEditor"] {
+    border-radius: 8px !important;
+    border: 1px solid #EEEEEE !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+}
+[data-testid="stDataFrame"] > div, [data-testid="stDataEditor"] > div {
+    background: #ffffff !important;
+}
+[data-testid="stDataFrame"] th, [data-testid="stDataEditor"] th {
+    background: #E3F2FD !important;
+    color: #444444 !important;
+    font-weight: 600 !important;
+    border-bottom: 2px solid #EEEEEE !important;
+}
+[data-testid="stDataFrame"] td, [data-testid="stDataEditor"] td {
+    background: #ffffff !important;
+    color: #555555 !important;
+    border-bottom: 1px solid #F9F9F9 !important;
+}
 
-@media (max-width: 640px) {
-    .section-card  { padding: 20px 20px; }
-    .hero          { padding: 32px 24px; }
-    .metric-box    { min-width: 120px; padding: 20px 16px; }
-    .metric-val    { font-size: 2.2rem; }
+/* Custom Output Table wrapper for strict colors if Streamlit overrides */
+table.dataframe {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+table.dataframe th {
+    background: #E3F2FD !important;
+    color: #444444 !important;
+    text-align: left;
+    padding: 10px;
+    font-weight: 600;
+    border: 1px solid #EEEEEE;
+}
+table.dataframe td {
+    background: #ffffff !important;
+    color: #555555 !important;
+    padding: 10px;
+    border: 1px solid #EEEEEE;
+}
+
+/* METRICS HTML */
+.metrics-container {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+.metric-card {
+    flex: 1;
+    background: #E0F7FA;
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    min-width: 140px;
+}
+.metric-card.purple {
+    background: #EDE7F6;
+}
+.metric-value {
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 800;
+    color: #4DB6AC;
+    margin-bottom: 4px;
+}
+.metric-card.purple .metric-value {
+    color: #9575CD;
+}
+.metric-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #555555;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 </style>
 """, unsafe_allow_html=True)
 
 PROCESS_COLORS = [
-    "#3b82f6", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6",
-    "#06b6d4", "#ec4899", "#84cc16", "#f97316", "#14b8a6",
+    "#4FC3F7", "#4DB6AC", "#9575CD", "#64B5F6", "#81C784", "#BA68C8", "#4DD0E1", "#81D4FA", "#A1887F", "#F06292"
 ]
-
-ALGO_DESCRIPTIONS = {
-    "FCFS — First Come First Serve": (
-        "Processes are executed in arrival order. Simple and fair, "
-        "but large processes can block shorter ones (convoy effect)."
-    ),
-    "SJF — Shortest Job First (Non-Preemptive)": (
-        "Picks the process with the smallest burst time from the ready queue. "
-        "Minimizes average waiting time but may starve long processes."
-    ),
-    "Round Robin": (
-        "Each process gets a fixed time slice (quantum) in cyclic order. "
-        "Ensures fairness and good response time. Ideal for time-sharing systems."
-    ),
-}
 
 if "processes" not in st.session_state:
     st.session_state.processes = pd.DataFrame({
@@ -329,8 +252,7 @@ def run_sjf(df: pd.DataFrame):
 def run_rr(df: pd.DataFrame, quantum: int):
     procs   = df.sort_values("Arrival Time").reset_index(drop=True).to_dict("records")
     rem     = {p["Process"]: int(p["Burst Time"])   for p in procs}
-    arrival = {p["Process"]: int(p["Arrival Time"]) for p in procs}
-    done, gantt, steps = set(), [], []
+    done, gantt = set(), []
     queue, in_q = [], set()
     t = 0
 
@@ -353,7 +275,6 @@ def run_rr(df: pd.DataFrame, quantum: int):
         exec_t = min(quantum, rem[pid])
         start, end = t, t + exec_t
         gantt.append({"Process": pid, "Start": start, "End": end})
-        steps.append({"time": start, "running": pid, "exec_for": exec_t, "queue": list(queue)})
         rem[pid] -= exec_t
         t = end
 
@@ -379,7 +300,7 @@ def run_rr(df: pd.DataFrame, quantum: int):
             "Turnaround Time": ct - int(p["Arrival Time"]),
             "Waiting Time":    ct - int(p["Arrival Time"]) - int(p["Burst Time"]),
         })
-    return gantt, pd.DataFrame(rows), steps
+    return gantt, pd.DataFrame(rows), []
 
 def compute(df, algo, quantum=2):
     if "FCFS" in algo:
@@ -392,30 +313,30 @@ def compute(df, algo, quantum=2):
 def draw_gantt(gantt: list, df: pd.DataFrame) -> go.Figure:
     processes = df["Process"].tolist()
     color_map = {p: PROCESS_COLORS[i % len(PROCESS_COLORS)] for i, p in enumerate(processes)}
-    max_t     = max(s["End"] for s in gantt) + 1
+    max_t     = max(s["End"] for s in gantt) + 1 if len(gantt) > 0 else 10
 
     fig = go.Figure()
 
     for seg in gantt:
         pid  = seg["Process"]
         dur  = seg["End"] - seg["Start"]
-        col  = color_map[pid]
+        col  = color_map.get(pid, "#4FC3F7")
         fig.add_trace(go.Bar(
             name=pid,
             x=[dur],
-            y=["Timeline"],
+            y=[""],
             base=[seg["Start"]],
             orientation="h",
-            marker=dict(color=col, opacity=0.9, line=dict(color="#ffffff", width=2)),
-            text=pid if dur >= 1 else "",
+            marker=dict(color=col, line=dict(color="#ffffff", width=2)),
+            text=pid if dur >= 0.5 else "",
             textposition="inside",
             insidetextanchor="middle",
-            textfont=dict(color="#ffffff", size=14, family="Outfit"),
+            textfont=dict(color="#ffffff", size=14, family="Outfit", weight="bold"),
             hovertemplate=(
-                f"<b>{pid}</b><br>"
-                f"Start : {seg['Start']}<br>"
-                f"End   : {seg['End']}<br>"
-                f"Burst : {dur}<extra></extra>"
+                f"<b><span style='color:#ffffff'>{pid}</span></b><br>"
+                f"<span style='color:#ffffff'>Start : {seg['Start']}</span><br>"
+                f"<span style='color:#ffffff'>End   : {seg['End']}</span><br>"
+                f"<span style='color:#ffffff'>Burst : {dur}</span><extra></extra>"
             ),
             showlegend=False,
         ))
@@ -423,102 +344,104 @@ def draw_gantt(gantt: list, df: pd.DataFrame) -> go.Figure:
     fig.update_layout(
         barmode="stack",
         paper_bgcolor="#ffffff",
-        plot_bgcolor="#f8fafc",
-        font=dict(family="Outfit", color="#0f172a", size=12),
+        plot_bgcolor="#ffffff",
+        font=dict(family="Inter", color="#555555", size=13),
         xaxis=dict(
-            title="Time (units)",
-            gridcolor="#e2e8f0",
+            title="Timeline (Units)",
+            gridcolor="#EEEEEE",
             showgrid=True,
             tickmode="linear",
             dtick=1,
             range=[0, max_t],
-            title_font=dict(size=12, color="#6b7280"),
-            tickfont=dict(size=11, color="#6b7280"),
+            title_font=dict(size=13, color="#555555", family="Outfit"),
+            tickfont=dict(size=12, color="#555555"),
             zeroline=False,
         ),
         yaxis=dict(showgrid=False, showticklabels=False, fixedrange=True),
-        height=110,
-        margin=dict(l=10, r=10, t=10, b=44),
-        bargap=0,
+        height=130,
+        margin=dict(l=10, r=10, t=10, b=40),
+        bargap=0.3,
+        hoverlabel=dict(bgcolor="#9575CD", font_size=13)
     )
     return fig
 
+# ─────────────────────────────────────────────
+# LAYOUT RENDERING
+# ─────────────────────────────────────────────
+
 st.markdown("""
 <div class="hero">
-  <div class="hero-title">CPU Scheduling Visualizer</div>
-  <div class="hero-sub">Simulate and analyze CPU scheduling algorithms with a clean dashboard</div>
+  <h1>⚙️ CPU Scheduling Visualizer</h1>
+  <p>Interactive simulation with real-time Gantt chart</p>
 </div>
 """, unsafe_allow_html=True)
 
-st.markdown('<div class="section-title"><span class="dot"></span> Algorithm Selection</div>', unsafe_allow_html=True)
+with st.container(border=True):
+    st.markdown("<h3>Algorithm Selection</h3>", unsafe_allow_html=True)
+    algo = st.selectbox(
+        "Choose an Algorithm",
+        ["FCFS — First Come First Serve", "SJF — Shortest Job First (Non-Preemptive)", "Round Robin"],
+        index=["FCFS — First Come First Serve", "SJF — Shortest Job First (Non-Preemptive)", "Round Robin"].index(st.session_state.algo),
+        label_visibility="collapsed"
+    )
+    st.session_state.algo = algo
 
-algo = st.selectbox(
-    "algorithm",
-    list(ALGO_DESCRIPTIONS.keys()),
-    index=list(ALGO_DESCRIPTIONS.keys()).index(st.session_state.algo),
-    label_visibility="collapsed",
-)
-st.session_state.algo = algo
+    if "Round Robin" in algo:
+        st.session_state.quantum = st.slider("Time Quantum", min_value=1, max_value=10, value=st.session_state.quantum)
 
-if "Round Robin" in algo:
-    st.session_state.quantum = st.slider(
-        "Time Quantum", min_value=1, max_value=10, value=st.session_state.quantum
+
+with st.container(border=True):
+    st.markdown("<h3>Input Table</h3>", unsafe_allow_html=True)
+    
+    ca, cb, cc = st.columns(3)
+    with ca:
+        if st.button("➕ Add Process", use_container_width=True):
+            n = len(st.session_state.processes)
+            st.session_state.processes = pd.concat([
+                st.session_state.processes,
+                pd.DataFrame({"Process": [f"P{n}"], "Arrival Time": [0], "Burst Time": [1]})
+            ], ignore_index=True)
+            st.rerun()
+    with cb:
+        if st.button("➖ Remove Last", use_container_width=True):
+            if len(st.session_state.processes) > 1:
+                st.session_state.processes = st.session_state.processes.iloc[:-1].reset_index(drop=True)
+                st.rerun()
+    with cc:
+        if st.button("🔄 Reset", use_container_width=True):
+            st.session_state.processes = pd.DataFrame({
+                "Process":      ["P0", "P1", "P2", "P3"],
+                "Arrival Time": [0, 2, 4, 6],
+                "Burst Time":   [5, 3, 1, 4],
+            })
+            st.rerun()
+
+    edited = st.data_editor(
+        st.session_state.processes,
+        column_config={
+            "Process":      st.column_config.TextColumn("Process ID", disabled=True),
+            "Arrival Time": st.column_config.NumberColumn("Arrival Time", min_value=0, step=1),
+            "Burst Time":   st.column_config.NumberColumn("Burst Time",   min_value=1, step=1),
+        },
+        use_container_width=True,
+        hide_index=True,
+        num_rows="fixed",
     )
 
-st.markdown(f'<div class="algo-info">{ALGO_DESCRIPTIONS[algo]}</div>', unsafe_allow_html=True)
+    valid = True
+    if edited["Burst Time"].le(0).any():
+        st.error("Burst Time must be >= 1 for every process.")
+        valid = False
+    if edited["Arrival Time"].lt(0).any():
+        st.error("Arrival Time cannot be negative.")
+        valid = False
+    if valid:
+        st.session_state.processes = edited
 
-st.markdown('<div class="section-title"><span class="dot"></span> Process Configuration</div>', unsafe_allow_html=True)
 
-ca, cb, cc = st.columns(3)
-with ca:
-    if st.button("Add Process", use_container_width=True):
-        n = len(st.session_state.processes)
-        st.session_state.processes = pd.concat([
-            st.session_state.processes,
-            pd.DataFrame({"Process": [f"P{n}"], "Arrival Time": [0], "Burst Time": [1]})
-        ], ignore_index=True)
-        st.rerun()
-with cb:
-    if st.button("Remove Last", use_container_width=True):
-        if len(st.session_state.processes) > 1:
-            st.session_state.processes = st.session_state.processes.iloc[:-1].reset_index(drop=True)
-            st.rerun()
-with cc:
-    if st.button("Reset", use_container_width=True):
-        st.session_state.processes = pd.DataFrame({
-            "Process":      ["P0", "P1", "P2", "P3"],
-            "Arrival Time": [0, 2, 4, 6],
-            "Burst Time":   [5, 3, 1, 4],
-        })
-        st.rerun()
-
-edited = st.data_editor(
-    st.session_state.processes,
-    column_config={
-        "Process":      st.column_config.TextColumn("Process ID", disabled=True, width="small"),
-        "Arrival Time": st.column_config.NumberColumn("Arrival Time", min_value=0, step=1, width="medium"),
-        "Burst Time":   st.column_config.NumberColumn("Burst Time",   min_value=1, step=1, width="medium"),
-    },
-    use_container_width=True,
-    hide_index=True,
-    num_rows="fixed",
-)
-
-valid = True
-if edited["Burst Time"].le(0).any():
-    st.error("Burst Time must be >= 1 for every process.")
-    valid = False
-if edited["Arrival Time"].lt(0).any():
-    st.error("Arrival Time cannot be negative.")
-    valid = False
-if valid:
-    st.session_state.processes = edited
-
-st.markdown('<span class="info-note" style="margin-bottom: 24px;">Click any cell to edit values directly.</span>', unsafe_allow_html=True)
-
-st.markdown('<div class="section-title"><span class="dot"></span> Simulation Controls</div>', unsafe_allow_html=True)
-
-run = st.button("Run Simulation", type="primary", use_container_width=True)
+with st.container(border=True):
+    st.markdown("<h3>Simulation Controls</h3>", unsafe_allow_html=True)
+    run = st.button("▶ Run Simulation", type="primary", use_container_width=True)
 
 if run and valid:
     df      = st.session_state.processes.copy()
@@ -526,60 +449,35 @@ if run and valid:
 
     with st.spinner("Computing schedule…"):
         time.sleep(0.1)
-        gantt, result, steps = compute(df, algo, quantum)
+        gantt, result, _ = compute(df, algo, quantum)
 
-    st.markdown('<br><hr style="border-top: 1px solid #e2e8f0;"><br><div class="section-title"><span class="dot"></span> Gantt Chart Timeline</div>', unsafe_allow_html=True)
-    st.plotly_chart(draw_gantt(gantt, df), use_container_width=True, config={"displayModeBar": False})
+    with st.container(border=True):
+        st.markdown("<h3>Gantt Chart</h3>", unsafe_allow_html=True)
+        st.plotly_chart(draw_gantt(gantt, df), use_container_width=True, config={"displayModeBar": False})
 
-    avg_wt  = result["Waiting Time"].mean()
-    avg_tat = result["Turnaround Time"].mean()
-    total_t = max(s["End"] for s in gantt)
+    c_left, c_right = st.columns([1.5, 1])
     
-    html_table_rows = "".join(
-        "<tr>" + "".join(f"<td>{val:.0f}</td>" if isinstance(val, (int, float)) else f"<td>{val}</td>" for val in row) + "</tr>" 
-        for row in result.values
-    )
-    html_table_headers = "".join(f"<th>{col}</th>" for col in result.columns)
-
-    combined_results_html = f"""
-    <div class="section-card" style="margin-top: 24px;">
-        <div class="section-title" style="margin-top: 0;"><span class="dot"></span> Results Table</div>
-        <table class="custom-table">
-            <thead><tr>{html_table_headers}</tr></thead>
-            <tbody>{html_table_rows}</tbody>
-        </table>
-    </div>
-    
-    <div class="section-card">
-        <div class="section-title" style="margin-top: 0;"><span class="dot"></span> Performance Metrics</div>
-        <div class="metrics-row">
-            <div class="metric-box">
-                <div class="metric-val">{avg_wt:.2f}</div>
-                <div class="metric-lbl">Avg Waiting Time</div>
+    with c_left:
+        with st.container(border=True):
+            st.markdown("<h3>Output Table</h3>", unsafe_allow_html=True)
+            st.markdown(result.to_html(classes="dataframe", index=False), unsafe_allow_html=True)
+            
+    with c_right:
+        with st.container(border=True):
+            st.markdown("<h3>Metrics</h3>", unsafe_allow_html=True)
+            avg_wt  = result["Waiting Time"].mean()
+            avg_tat = result["Turnaround Time"].mean()
+            
+            html_metrics = f"""
+            <div class="metrics-container">
+                <div class="metric-card">
+                    <div class="metric-value">{avg_wt:.2f}</div>
+                    <div class="metric-label">Avg Waiting Time</div>
+                </div>
+                <div class="metric-card purple">
+                    <div class="metric-value">{avg_tat:.2f}</div>
+                    <div class="metric-label">Avg Turnaround Time</div>
+                </div>
             </div>
-            <div class="metric-box">
-                <div class="metric-val">{avg_tat:.2f}</div>
-                <div class="metric-lbl">Avg Turnaround Time</div>
-            </div>
-            <div class="metric-box">
-                <div class="metric-val">{total_t}</div>
-                <div class="metric-lbl">Total Time Units</div>
-            </div>
-            <div class="metric-box">
-                <div class="metric-val">{len(df)}</div>
-                <div class="metric-lbl">Total Processes</div>
-            </div>
-        </div>
-    </div>
-    """
-    
-    st.markdown(combined_results_html, unsafe_allow_html=True)
-
-elif run and not valid:
-    st.error("Fix validation errors above before running.")
-
-st.markdown("""
-<div style='text-align:center;padding:24px 0 12px;font-size:0.85rem;color:#9ca3af;'>
-  CPU Scheduling Visualizer
-</div>
-""", unsafe_allow_html=True)
+            """
+            st.markdown(html_metrics, unsafe_allow_html=True)

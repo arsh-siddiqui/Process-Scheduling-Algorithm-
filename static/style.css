@@ -1,10 +1,5 @@
-/* ═══════════════════════════════════════════════════════════
-   CPU Scheduling Visualizer  —  style.css
-   ═══════════════════════════════════════════════════════════ */
-
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap');
 
-/* ── CSS Variables ─────────────────────────────────────────── */
 :root {
   --bg:        #F4F6FB;
   --surface:   #FFFFFF;
@@ -18,7 +13,6 @@
   --shadow-lg: 0 10px 48px rgba(80,90,180,.15);
 }
 
-/* ── Reset / Base ──────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
@@ -32,14 +26,12 @@ body {
   min-height: 100vh;
 }
 
-/* ── Layout ────────────────────────────────────────────────── */
 .container {
   max-width: 940px;
   margin: 0 auto;
   padding: 0 1.4rem 6rem;
 }
 
-/* ── Section label ─────────────────────────────────────────── */
 .section-label {
   font-family: 'JetBrains Mono', monospace;
   font-size: .65rem; font-weight: 600;
@@ -422,13 +414,6 @@ body {
 .mb { background: linear-gradient(135deg,#EEF2FF,#F0EDFF); border-color:#B8C4F0; box-shadow:0 4px 18px rgba(40,53,147,.07); }
 .mb .metric-v { color: #283593; }
 
-/* ── Footer ────────────────────────────────────────────────── */
-.footer {
-  text-align: center; padding: 32px 0 8px;
-  font-size: .76rem; color: var(--muted); letter-spacing: .3px;
-  border-top: 1.5px solid var(--border); margin-top: 48px;
-}
-.footer b { color: var(--indigo); font-weight: 700; }
 
 /* ── Responsive ────────────────────────────────────────────── */
 @media (max-width: 700px) {

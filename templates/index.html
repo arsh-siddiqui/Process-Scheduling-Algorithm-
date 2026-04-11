@@ -3,290 +3,137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CPU Scheduler — Visualize Scheduling Algorithms</title>
-  <meta name="description" content="Visualize FCFS, SJF, and Round Robin CPU scheduling algorithms with live Gantt charts, step-by-step traces, and performance metrics." />
+  <title>CPU Scheduling Visualizer</title>
+  <meta name="description" content="Visualize FCFS, SJF, and Round Robin CPU scheduling algorithms with live Gantt charts and performance metrics." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
 
-  <!-- ═══════════════════════════════ NAVBAR ════════════════════════════════ -->
-  <nav class="navbar" id="navbar">
-    <div class="nav-inner">
-      <a href="#" class="nav-logo">
-        <div class="logo-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8,21 12,17 16,21"/>
-          </svg>
-        </div>
-        CPU Scheduler
-      </a>
-      <div class="nav-links">
-        <a href="#hero" class="nav-link active">Home</a>
-        <a href="#how-it-works" class="nav-link">How It Works</a>
-        <a href="#simulator" class="nav-link">Simulator</a>
-        <a href="https://github.com/arsh-siddiqui/Process-Scheduling-Algorithm-" target="_blank" class="nav-link nav-gh">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          GitHub
-        </a>
-      </div>
-      <button class="nav-mobile-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
+  <!-- ── Hero ────────────────────────────────────────────────────── -->
+  <div class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-label">✦ CPU Scheduling Visualizer</div>
+    <h1 class="hero-title">Understand Scheduling<br><span>Algorithms Visually</span></h1>
+    <p class="hero-sub">Pick an algorithm, add your processes, and instantly see the Gantt chart, step-by-step trace, and performance metrics.</p>
+    <div class="tags">
+      <span class="tag t1">📥 FCFS</span>
+      <span class="tag t2">⚡ SJF</span>
+      <span class="tag t3">🔄 Round Robin</span>
+      <span class="tag t4">📊 Live Gantt Chart</span>
     </div>
-    <div class="nav-mobile-menu" id="mobileMenu">
-      <a href="#hero" class="nav-mobile-link" onclick="toggleMobileMenu()">Home</a>
-      <a href="#how-it-works" class="nav-mobile-link" onclick="toggleMobileMenu()">How It Works</a>
-      <a href="#simulator" class="nav-mobile-link" onclick="toggleMobileMenu()">Simulator</a>
-      <a href="https://github.com/arsh-siddiqui/Process-Scheduling-Algorithm-" target="_blank" class="nav-mobile-link">GitHub ↗</a>
-    </div>
-  </nav>
+  </div>
 
-  <!-- ═══════════════════════════════ HERO ══════════════════════════════════ -->
-  <section class="hero" id="hero">
-    <div class="hero-bg-grid"></div>
-    <div class="hero-glow hero-glow-1"></div>
-    <div class="hero-glow hero-glow-2"></div>
-    <div class="hero-content">
-      <div class="hero-badge">
-        <span class="hero-badge-dot"></span>
-        Interactive Visualization Tool
+  <div class="container">
+
+    <!-- ── Section 01: Algorithm ──────────────────────────────────── -->
+    <div class="section-label">01 • Algorithm</div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,#4D96FF,#C77DFF);"></div>
+      <div class="card-head"><div class="card-icon" style="background:#EEF2FF;">🧠</div> Choose Scheduling Algorithm</div>
+
+      <div class="algo-grid" id="algoGrid">
+
+        <div class="algo-tile sel" data-algo="FCFS" style="--c:#FF6B6B;" onclick="selectAlgo('FCFS',this)">
+          <div class="algo-icon">📥</div>
+          <div class="algo-name">FCFS</div>
+          <div class="algo-desc">Runs processes in the order they arrive</div>
+          <span class="algo-badge">Non-Preemptive</span>
+        </div>
+
+        <div class="algo-tile" data-algo="SJF" style="--c:#4ECDC4;" onclick="selectAlgo('SJF',this)">
+          <div class="algo-icon">⚡</div>
+          <div class="algo-name">SJF</div>
+          <div class="algo-desc">Picks the shortest available job next</div>
+          <span class="algo-badge">Non-Preemptive</span>
+        </div>
+
+        <div class="algo-tile" data-algo="RR" style="--c:#6BCB77;" onclick="selectAlgo('RR',this)">
+          <div class="algo-icon">🔄</div>
+          <div class="algo-name">Round Robin</div>
+          <div class="algo-desc">Each process gets equal time slices in turns</div>
+          <span class="algo-badge">Preemptive</span>
+        </div>
+
       </div>
-      <h1 class="hero-title">CPU Scheduling<br><span class="hero-gradient">Visualizer</span></h1>
-      <p class="hero-sub">Pick an algorithm, configure your processes, and instantly see the Gantt chart, execution trace, and performance metrics — all in real time.</p>
-      <div class="hero-pills">
-        <span class="hero-pill pill-red">📥&nbsp; FCFS</span>
-        <span class="hero-pill pill-teal">⚡&nbsp; SJF</span>
-        <span class="hero-pill pill-green">🔄&nbsp; Round Robin</span>
-        <span class="hero-pill pill-blue">📊&nbsp; Live Gantt</span>
-      </div>
-      <a href="#simulator" class="hero-cta">Start Simulating <span>→</span></a>
-    </div>
-    <div class="hero-visual">
-      <div class="hero-card-preview">
-        <div class="hcp-bar" style="width:60%;background:linear-gradient(90deg,#4DB6AC,#26C6DA);">P0</div>
-        <div class="hcp-bar" style="width:30%;background:linear-gradient(90deg,#9575CD,#7E57C2);">P1</div>
-        <div class="hcp-bar" style="width:45%;background:linear-gradient(90deg,#2196F3,#1E88E5);">P2</div>
-        <div class="hcp-bar" style="width:20%;background:linear-gradient(90deg,#66BB6A,#43A047);">P3</div>
-        <div class="hcp-axis">
-          <span>0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span>
+
+      <!-- Quantum (RR only) -->
+      <div class="q-box" id="quantumBox" style="display:none;">
+        <p>⏱ <b>Time Quantum</b> — how long each process runs before being preempted.</p>
+        <div class="quantum-input">
+          <label for="quantumInput">Quantum (units):</label>
+          <input type="number" id="quantumInput" min="1" max="20" value="2" />
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- ════════════════════════════ HOW IT WORKS ═════════════════════════════ -->
-  <section class="how-section" id="how-it-works">
-    <div class="page-wrap">
-      <div class="section-heading">
-        <span class="section-eyebrow">Simple 3-step process</span>
-        <h2 class="section-title">How It Works</h2>
-      </div>
-      <div class="how-grid">
-        <div class="how-card">
-          <div class="how-num">01</div>
-          <div class="how-icon" style="background:linear-gradient(135deg,#E3F2FD,#BBDEFB);">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2196F3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/>
-            </svg>
-          </div>
-          <h3>Choose Algorithm</h3>
-          <p>Select from FCFS, SJF, or Round Robin. Each algorithm has a different scheduling strategy — click to explore.</p>
-        </div>
-        <div class="how-card">
-          <div class="how-num">02</div>
-          <div class="how-icon" style="background:linear-gradient(135deg,#E8F5E9,#C8E6C9);">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4DB6AC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-            </svg>
-          </div>
-          <h3>Enter Processes</h3>
-          <p>Set how many processes you need, then fill in arrival times and burst times using the clean inline table editor.</p>
-        </div>
-        <div class="how-card">
-          <div class="how-num">03</div>
-          <div class="how-icon" style="background:linear-gradient(135deg,#EDE7F6,#D1C4E9);">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#9575CD" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
-            </svg>
-          </div>
-          <h3>See Results</h3>
-          <p>Instantly view the Gantt chart, step-by-step execution trace, and a full metrics table with waiting & turnaround times.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ═════════════════════════════ SIMULATOR ═══════════════════════════════ -->
-  <section class="sim-section" id="simulator">
-    <div class="page-wrap">
-      <div class="section-heading">
-        <span class="section-eyebrow">Interactive Simulator</span>
-        <h2 class="section-title">Run Your Simulation</h2>
-        <p class="section-sub">Configure processes and visualize scheduling decisions in real time.</p>
+      <!-- Algorithm explanation -->
+      <div class="explain-toggle" id="explainToggleWrap">
+        <label class="toggle-label">
+          <input type="checkbox" id="explainToggle" onchange="toggleExplain()" />
+          <span class="toggle-text">📖 Explain the selected algorithm in simple words</span>
+        </label>
       </div>
 
-      <div class="sim-layout">
-        <!-- ── LEFT PANEL ──────────────────────────────────────────── -->
-        <aside class="sim-left">
-
-          <!-- Algorithm Card -->
-          <div class="panel-card" id="algoCard">
-            <div class="panel-card-header">
-              <div class="pch-icon pch-blue">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-              </div>
-              <span>Algorithm</span>
-              <span class="step-badge">Step 1</span>
-            </div>
-            <div class="algo-tabs" id="algoGrid">
-              <button class="algo-tab active" data-algo="FCFS" onclick="selectAlgo('FCFS',this)">
-                <span class="at-icon">📥</span>
-                <span class="at-label">FCFS</span>
-                <span class="at-badge" style="background:#FFF1F1;color:#C62828;">Non-Preemptive</span>
-              </button>
-              <button class="algo-tab" data-algo="SJF" onclick="selectAlgo('SJF',this)">
-                <span class="at-icon">⚡</span>
-                <span class="at-label">SJF</span>
-                <span class="at-badge" style="background:#E0F7FA;color:#00695C;">Non-Preemptive</span>
-              </button>
-              <button class="algo-tab" data-algo="RR" onclick="selectAlgo('RR',this)">
-                <span class="at-icon">🔄</span>
-                <span class="at-label">Round Robin</span>
-                <span class="at-badge" style="background:#F3E5F5;color:#6A1B9A;">Preemptive</span>
-              </button>
-            </div>
-
-            <!-- Quantum -->
-            <div class="quantum-panel" id="quantumBox" style="display:none;">
-              <div class="qp-icon">⏱</div>
-              <div class="qp-body">
-                <label class="qp-label" for="quantumInput">Time Quantum</label>
-                <p class="qp-hint">How long each process runs before being preempted</p>
-                <div class="qp-input-row">
-                  <input type="number" id="quantumInput" min="1" max="20" value="2" class="qp-input"/>
-                  <span class="qp-unit">units</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Explain toggle -->
-            <label class="explain-toggle-row" id="explainToggleWrap">
-              <input type="checkbox" id="explainToggle" onchange="toggleExplain()" />
-              <div class="etr-track"><div class="etr-thumb"></div></div>
-              <span>Explain this algorithm</span>
-            </label>
-            <div class="explain-panel" id="explainBox" style="display:none;"></div>
-          </div>
-
-          <!-- Process Config Card -->
-          <div class="panel-card" id="configCard">
-            <div class="panel-card-header">
-              <div class="pch-icon pch-teal">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-              </div>
-              <span>Process Configuration</span>
-              <span class="step-badge">Step 2</span>
-            </div>
-
-            <div class="proc-count-wrap">
-              <label for="numProcs" class="field-label">Number of Processes</label>
-              <div class="proc-count-input-wrap">
-                <input type="number" id="numProcs" class="proc-count-input" min="1" max="50" placeholder="e.g. 4" oninput="generateTable()" />
-                <span class="pci-hint">Max 50</span>
-              </div>
-            </div>
-
-            <div id="procTableWrap" style="display:none; margin-top:18px;">
-              <div class="notion-table-wrap">
-                <table id="procTable" class="notion-table">
-                  <thead>
-                    <tr>
-                      <th class="nt-th-id">Process</th>
-                      <th>Arrival Time ⏱</th>
-                      <th>Burst Time ⚡</th>
-                    </tr>
-                  </thead>
-                  <tbody id="procTableBody"></tbody>
-                </table>
-              </div>
-              <div id="tableWarning" class="field-warning" style="display:none;"></div>
-            </div>
-          </div>
-
-          <!-- Run Card -->
-          <div class="panel-card run-card">
-            <div class="panel-card-header">
-              <div class="pch-icon pch-purple">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5,3 19,12 5,21 5,3"/></svg>
-              </div>
-              <span>Run Simulation</span>
-              <span class="step-badge">Step 3</span>
-            </div>
-            <button class="run-btn" id="runBtn" onclick="runSimulation()">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21 5,3"/></svg>
-              Run Simulation
-            </button>
-            <label class="step-mode-toggle">
-              <input type="checkbox" id="stepMode" />
-              <div class="smt-track"><div class="smt-thumb"></div></div>
-              <span>Enable step-by-step trace</span>
-            </label>
-          </div>
-
-        </aside>
-
-        <!-- ── RIGHT PANEL ─────────────────────────────────────────── -->
-        <main class="sim-right" id="results">
-          <!-- Empty state -->
-          <div class="empty-state">
-            <div class="es-icon">
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
-              </svg>
-            </div>
-            <h3>No simulation yet</h3>
-            <p>Configure your processes on the left and hit <strong>Run Simulation</strong> to see the results here.</p>
-            <div class="es-steps">
-              <span>① Choose algorithm</span>
-              <span class="es-arrow">→</span>
-              <span>② Enter processes</span>
-              <span class="es-arrow">→</span>
-              <span>③ Run & visualize</span>
-            </div>
-          </div>
-        </main>
-      </div><!-- /sim-layout -->
+      <div class="explain" id="explainBox" style="display:none;"></div>
     </div>
-  </section>
 
-  <!-- ════════════════════════════ FOOTER ══════════════════════════════════ -->
-  <footer class="site-footer">
-    <div class="page-wrap footer-inner">
-      <div class="footer-brand">
-        <div class="logo-icon">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2"/><polyline points="8,21 12,17 16,21"/>
-          </svg>
-        </div>
-        <span>CPU Scheduler</span>
+    <!-- ── Section 02: Process Config ────────────────────────────── -->
+    <div class="section-label">02 • Process Configuration</div>
+    <div class="card" id="configCard">
+      <div class="card-top" style="background:linear-gradient(90deg,#FF6B6B,#FF6B9D);"></div>
+      <div class="card-head"><div class="card-icon" style="background:#FFF1F1;">📊</div> Configure Your Processes</div>
+
+      <div class="num-procs-wrap">
+        <label for="numProcs" class="input-label">Number of processes</label>
+        <input type="number" id="numProcs" min="1" max="50" placeholder="e.g. 3" oninput="generateTable()" />
       </div>
-      <p class="footer-copy">Built with ❤️ using Flask &nbsp;·&nbsp; FCFS &nbsp;·&nbsp; SJF &nbsp;·&nbsp; Round Robin</p>
-      <a href="https://github.com/arsh-siddiqui/Process-Scheduling-Algorithm-" target="_blank" class="footer-gh">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-        View on GitHub
-      </a>
+
+      <div id="procTableWrap" style="display:none; margin-top:20px;">
+        <div class="table-card">
+          <table id="procTable" class="proc-table">
+            <thead>
+              <tr>
+                <th>Process ID</th>
+                <th>Arrival Time ⏱</th>
+                <th>Burst Time ⚡</th>
+              </tr>
+            </thead>
+            <tbody id="procTableBody"></tbody>
+          </table>
+        </div>
+        <div id="tableWarning" class="warn-msg" style="display:none;"></div>
+      </div>
     </div>
+
+    <!-- ── Section 03: Simulate ───────────────────────────────────── -->
+    <div class="section-label">03 • Run Simulation</div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,#FF6B9D,#C77DFF);"></div>
+      <div class="card-head"><div class="card-icon" style="background:#FDF2FF;">🚀</div> Run Simulation</div>
+      <div class="run-row">
+        <button class="btn-primary" id="runBtn" onclick="runSimulation()">▶&nbsp; Run Simulation</button>
+        <label class="toggle-label step-toggle">
+          <input type="checkbox" id="stepMode" />
+          <span class="toggle-text">🔬 Step-by-step trace</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ── Section 04: Results (injected by JS) ───────────────────── -->
+    <div id="results"></div>
+
+  </div><!-- /container -->
+
+  <!-- ── Footer ───────────────────────────────────────────────── -->
+  <footer class="footer">
+    Built with ❤️ using <b>Flask</b> &nbsp;•&nbsp; CPU Scheduling Visualizer
+    &nbsp;•&nbsp; FCFS &nbsp;·&nbsp; SJF &nbsp;·&nbsp; Round Robin
   </footer>
 
-
   <script>
-    /* ═══════════════════════════════════════════════════════════
-       ALL ORIGINAL JS LOGIC — COMPLETELY UNCHANGED
-       ═══════════════════════════════════════════════════════════ */
-
     // ── Algorithm metadata ──────────────────────────────────────
     const ALGOS = {
       FCFS: {
@@ -320,23 +167,12 @@
 
     let selectedAlgo = "FCFS";
 
-    // ── Navbar scroll effect ─────────────────────────────────────
-    window.addEventListener("scroll", () => {
-      document.getElementById("navbar").classList.toggle("nav-scrolled", window.scrollY > 20);
-    });
-
-    // ── Mobile menu ──────────────────────────────────────────────
-    function toggleMobileMenu() {
-      document.getElementById("mobileMenu").classList.toggle("open");
-      document.getElementById("mobileMenuBtn").classList.toggle("active");
-    }
-
     // ── Algo selection ──────────────────────────────────────────
     function selectAlgo(algo, el) {
       selectedAlgo = algo;
-      document.querySelectorAll(".algo-tab").forEach(t => t.classList.remove("active"));
-      el.classList.add("active");
-      document.getElementById("quantumBox").style.display = algo === "RR" ? "flex" : "none";
+      document.querySelectorAll(".algo-tile").forEach(t => t.classList.remove("sel"));
+      el.classList.add("sel");
+      document.getElementById("quantumBox").style.display = algo === "RR" ? "block" : "none";
       if (document.getElementById("explainToggle").checked) renderExplain();
       clearResults();
     }
@@ -357,16 +193,16 @@
       const pros = info.pros.map(p => `<li>${p}</li>`).join("");
       const cons = info.cons.map(c => `<li>${c}</li>`).join("");
       const chips = info.chips.map(([t,b,c]) =>
-        `<span class="ep-chip" style="background:${b};color:${c};">${t}</span>`).join("");
+        `<span class="chip" style="background:${b};color:${c};">${t}</span>`).join("");
       document.getElementById("explainBox").innerHTML = `
-        <h4>${info.full}</h4>
+        <h3>${info.full}</h3>
         <p>${info.what}</p>
-        <div class="ep-real"><p>${info.real}</p></div>
-        <div class="ep-cols">
-          <div class="ep-col pros"><h5>✅ Advantages</h5><ul>${pros}</ul></div>
-          <div class="ep-col cons"><h5>⚠️ Limitations</h5><ul>${cons}</ul></div>
+        <div class="real-life"><p>${info.real}</p></div>
+        <div class="explain-cols">
+          <div class="explain-col pros"><h4>Advantages</h4><ul>${pros}</ul></div>
+          <div class="explain-col cons"><h4>Limitations</h4><ul>${cons}</ul></div>
         </div>
-        <div class="ep-chips">${chips}</div>
+        <div class="explain-chips">${chips}</div>
       `;
     }
 
@@ -422,7 +258,7 @@
     function showWarning(msg) {
       const el = document.getElementById("tableWarning");
       el.textContent = msg;
-      el.style.display = "flex";
+      el.style.display = "block";
     }
 
     function clearWarning() {
@@ -431,16 +267,7 @@
     }
 
     function clearResults() {
-      document.getElementById("results").innerHTML = `
-        <div class="empty-state">
-          <div class="es-icon">
-            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/>
-            </svg>
-          </div>
-          <h3>No simulation yet</h3>
-          <p>Configure your processes on the left and hit <strong>Run Simulation</strong> to see the results here.</p>
-        </div>`;
+      document.getElementById("results").innerHTML = "";
     }
 
     // ── Run simulation ───────────────────────────────────────────
@@ -454,7 +281,7 @@
       const stepMode = document.getElementById("stepMode").checked;
 
       const btn = document.getElementById("runBtn");
-      btn.innerHTML = `<span class="run-spinner"></span> Computing…`;
+      btn.textContent = "⏳  Computing…";
       btn.disabled = true;
 
       try {
@@ -469,7 +296,7 @@
       } catch (e) {
         showWarning("⚠️ Network error — could not reach server.");
       } finally {
-        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21 5,3"/></svg> Run Simulation`;
+        btn.textContent = "▶\u00a0 Run Simulation";
         btn.disabled = false;
       }
     }
@@ -478,133 +305,120 @@
     function renderResults(data, stepMode) {
       const { gantt, rows, steps, cmap, total_t, avg_wt, avg_tat, algo, num_procs } = data;
       const ainfo = ALGOS[algo];
+      let html = `<div class="section-label">04 • Results</div>`;
 
-      let html = `<div class="results-wrap">`;
-
-      // ── Success banner
+      // Success banner
       html += `
-        <div class="res-banner">
-          <div class="res-banner-icon">✅</div>
-          <div>
-            <div class="res-banner-title">Simulation Complete — <span style="color:${ainfo.color};">${ainfo.full}</span></div>
-            <div class="res-banner-sub">${num_procs} processes · Total time: ${total_t} units · ${algo === "RR" ? "Preemptive" : "Non-Preemptive"}</div>
+        <div class="success">
+          <span style="font-size:1.3rem;">✅</span>
+          <div class="success-text">
+            <b>Simulation complete — <span style="color:${ainfo.color};">${ainfo.full}</span></b><br>
+            <span>${num_procs} processes · Total time: ${total_t} units · Algorithm: ${algo === "RR" ? "Preemptive" : "Non-Preemptive"}</span>
           </div>
         </div>`;
 
-      // ── Metrics row (top)
+      // Gantt
       html += `
-        <div class="metrics-row">
-          <div class="metric-card mc-red">
-            <div class="mc-icon">⏱️</div>
-            <div class="mc-value">${avg_wt}</div>
-            <div class="mc-label">Avg Waiting Time</div>
-          </div>
-          <div class="metric-card mc-teal">
-            <div class="mc-icon">🔄</div>
-            <div class="mc-value">${avg_tat}</div>
-            <div class="mc-label">Avg Turnaround</div>
-          </div>
-          <div class="metric-card mc-blue">
-            <div class="mc-icon">📅</div>
-            <div class="mc-value">${total_t}</div>
-            <div class="mc-label">Total Time Units</div>
-          </div>
-        </div>`;
-
-      // ── Gantt chart
-      html += `
-        <div class="res-card">
-          <div class="res-card-head">
-            <div class="rch-dot" style="background:linear-gradient(135deg,#FFD93D,#FF9F43);"></div>
-            <span>Gantt Chart — Execution Timeline</span>
-          </div>
-          <div class="gantt-container">
+        <div class="card">
+          <div class="card-top" style="background:linear-gradient(90deg,#FFD93D,#FF9F43);"></div>
+          <div class="card-head"><div class="card-icon" style="background:#FFFDE7;">📊</div> Gantt Chart — Execution Timeline</div>
+          <div class="gantt-bg">
             ${renderGantt(gantt, total_t, cmap)}
           </div>
-          <div class="gantt-legend">
+          <div class="legend">
             ${Object.entries(cmap).map(([p,c]) =>
-              `<div class="gl-item"><div class="gl-dot" style="background:${c};"></div>${p}</div>`
+              `<div class="leg"><div class="leg-dot" style="background:${c};"></div>${p}</div>`
             ).join("")}
           </div>
         </div>`;
 
-      // ── Step trace
+      // Step trace
       if (stepMode) {
         html += `
-          <div class="res-card">
-            <div class="res-card-head">
-              <div class="rch-dot" style="background:linear-gradient(135deg,#4ECDC4,#6BCB77);"></div>
-              <span>Step-by-Step Execution Trace</span>
-            </div>
-            <div class="steps-list">
+          <div class="card">
+            <div class="card-top" style="background:linear-gradient(90deg,#4ECDC4,#6BCB77);"></div>
+            <div class="card-head"><div class="card-icon" style="background:#E0FAF8;">🔬</div> Step-by-Step Execution Trace</div>
+            <div class="steps-wrap">
               ${renderSteps(gantt, steps, algo, cmap)}
             </div>
           </div>`;
       }
 
-      // ── Results table
+      // Results table
       html += `
-        <div class="res-card">
-          <div class="res-card-head">
-            <div class="rch-dot" style="background:linear-gradient(135deg,#2196F3,#4DB6AC);"></div>
-            <span>Scheduling Results Table</span>
-          </div>
-          <div class="notion-table-wrap res-table-wrap">
-            <table class="notion-table result-table">
-              <thead>
-                <tr>
-                  <th class="nt-th-id">Process</th>
-                  <th>Arrival</th>
-                  <th>Burst</th>
-                  <th>Completion</th>
-                  <th>Turnaround</th>
-                  <th>Waiting</th>
-                </tr>
-              </thead>
+        <div class="card">
+          <div class="card-top" style="background:linear-gradient(90deg,#4D96FF,#4ECDC4);"></div>
+          <div class="card-head"><div class="card-icon" style="background:#EEF2FF;">📋</div> Scheduling Results Table</div>
+          <div class="table-card">
+            <table class="result-table">
+              <thead><tr>
+                <th>Process</th><th>Arrival Time</th><th>Burst Time</th>
+                <th>Completion Time</th><th>Turnaround Time</th><th>Waiting Time</th>
+              </tr></thead>
               <tbody>
                 ${rows.map(r => `
                   <tr>
                     <td><span class="pid-badge">${r.process}</span></td>
-                    <td>${r.arrival}</td>
-                    <td>${r.burst}</td>
-                    <td><strong>${r.completion}</strong></td>
-                    <td><span class="tat-badge">${r.turnaround}</span></td>
-                    <td><span class="wt-badge">${r.waiting}</span></td>
+                    <td>${r.arrival}</td><td>${r.burst}</td>
+                    <td>${r.completion}</td><td>${r.turnaround}</td><td>${r.waiting}</td>
                   </tr>`).join("")}
               </tbody>
             </table>
           </div>
         </div>`;
 
-      html += `</div>`;
+      // Metrics
+      html += `
+        <div class="card">
+          <div class="card-top" style="background:linear-gradient(90deg,#6BCB77,#4ECDC4);"></div>
+          <div class="card-head"><div class="card-icon" style="background:#F1FFF4;">📈</div> Performance Metrics</div>
+          <div class="metrics">
+            <div class="metric mc">
+              <span class="metric-icon">⏱️</span>
+              <div class="metric-v">${avg_wt}</div>
+              <div class="metric-l">Avg Waiting Time</div>
+            </div>
+            <div class="metric mt">
+              <span class="metric-icon">🔄</span>
+              <div class="metric-v">${avg_tat}</div>
+              <div class="metric-l">Avg Turnaround</div>
+            </div>
+            <div class="metric mb">
+              <span class="metric-icon">📅</span>
+              <div class="metric-v">${total_t}</div>
+              <div class="metric-l">Total Time Units</div>
+            </div>
+          </div>
+        </div>`;
 
       document.getElementById("results").innerHTML = html;
       document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    // ── Gantt SVG renderer (unchanged logic) ─────────────────────
+    // ── Gantt SVG renderer ───────────────────────────────────────
     function renderGantt(gantt, totalT, cmap) {
-      const W = 860, H = 52, PAD = 4, LBL = 26;
+      const W = 860, H = 56, PAD = 4, LBL = 28;
       const scale = (W - PAD * 2) / totalT;
       let bars = "", labels = "", ticks = "";
 
       gantt.forEach(seg => {
         const x = PAD + seg.start * scale;
         const w = (seg.end - seg.start) * scale;
+        const dur = seg.end - seg.start;
         bars += `<rect x="${x}" y="0" width="${w}" height="${H}"
-                   rx="7" fill="${seg.color}" opacity="0.93"
-                   stroke="#fff" stroke-width="2.5"/>`;
-        if (w > 20) {
+                   rx="6" fill="${seg.color}" opacity="0.92"
+                   stroke="#fff" stroke-width="2"/>`;
+        if (w > 18) {
           labels += `<text x="${x + w/2}" y="${H/2 + 5}" text-anchor="middle"
-                       font-family="Inter" font-size="11" font-weight="700" fill="#fff">${seg.process}</text>`;
+                       font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="#fff">${seg.process}</text>`;
         }
       });
 
       for (let t = 0; t <= totalT; t++) {
         const x = PAD + t * scale;
-        ticks += `<line x1="${x}" y1="${H}" x2="${x}" y2="${H+5}" stroke="#CBD5E1" stroke-width="1"/>
-                  <text x="${x}" y="${H+LBL}" text-anchor="middle"
-                    font-family="JetBrains Mono" font-size="9" fill="#94A3B8">${t}</text>`;
+        ticks += `<line x1="${x}" y1="${H}" x2="${x}" y2="${H + 6}" stroke="#9094B8" stroke-width="1"/>
+                  <text x="${x}" y="${H + LBL}" text-anchor="middle"
+                    font-family="JetBrains Mono" font-size="10" fill="#9094B8">${t}</text>`;
       }
 
       return `<svg viewBox="0 0 ${W} ${H + LBL + 4}" width="100%" style="overflow:visible;">
@@ -614,35 +428,31 @@
       </svg>`;
     }
 
-    // ── Step trace renderer (unchanged logic) ────────────────────
+    // ── Step trace renderer ──────────────────────────────────────
     function renderSteps(gantt, steps, algo, cmap) {
       if (algo === "RR" && steps.length > 0) {
         return steps.map(s => {
           const qHtml = s.queue.length
             ? s.queue.map(q => `<span class="q-chip">${q}</span>`).join("")
-            : `<em class="q-empty">Empty</em>`;
-          return `<div class="step-row">
-            <div class="sr-time">t = ${s.time} → ${s.time + s.ex}</div>
-            <div class="sr-detail">
-              <div class="sr-item"><span class="sr-lbl">Running</span>
-                <span class="run-chip" style="background:${cmap[s.run] || '#4DB6AC'};">${s.run}</span></div>
-              <div class="sr-item"><span class="sr-lbl">Slice</span>
-                <strong>${s.ex} unit${s.ex !== 1 ? "s" : ""}</strong></div>
-              <div class="sr-item"><span class="sr-lbl">Ready Queue</span>${qHtml}</div>
-            </div>
+            : `<span style="color:#9094B8;font-style:italic;font-size:.82rem;">Empty</span>`;
+          return `<div class="step">
+            <div class="step-t">t = ${s.time} → ${s.time + s.ex}</div>
+            <div><span class="lbl">Running</span>
+              <span class="run-chip" style="background:${cmap[s.run] || '#4ECDC4'};">${s.run}</span></div>
+            <div><span class="lbl">Slice</span>
+              <b>${s.ex} unit${s.ex !== 1 ? "s" : ""}</b></div>
+            <div><span class="lbl">Ready Queue</span>${qHtml}</div>
           </div>`;
         }).join("");
       }
       return gantt.map(seg => {
         const dur = seg.end - seg.start;
-        return `<div class="step-row">
-          <div class="sr-time">t = ${seg.start} → ${seg.end}</div>
-          <div class="sr-detail">
-            <div class="sr-item"><span class="sr-lbl">Running</span>
-              <span class="run-chip" style="background:${seg.color || '#4DB6AC'};">${seg.process}</span></div>
-            <div class="sr-item"><span class="sr-lbl">Duration</span>
-              <strong>${dur} unit${dur !== 1 ? "s" : ""}</strong></div>
-          </div>
+        return `<div class="step">
+          <div class="step-t">t = ${seg.start} → ${seg.end}</div>
+          <div><span class="lbl">Running</span>
+            <span class="run-chip" style="background:${seg.color || '#4ECDC4'};">${seg.process}</span></div>
+          <div><span class="lbl">Duration</span>
+            <b>${dur} unit${dur !== 1 ? "s" : ""}</b></div>
         </div>`;
       }).join("");
     }

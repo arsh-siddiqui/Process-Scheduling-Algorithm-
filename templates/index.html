@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPU Scheduling Visualizer</title>
+  <meta name="description" content="Visualize FCFS, SJF, and Round Robin CPU scheduling algorithms with live Gantt charts and performance metrics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+
+  <!-- ── Hero ────────────────────────────────────────────────────── -->
+  <div class="hero">
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-label">✦ CPU Scheduling Visualizer</div>
+    <h1 class="hero-title">Understand Scheduling<br><span>Algorithms Visually</span></h1>
+    <p class="hero-sub">Pick an algorithm, add your processes, and instantly see the Gantt chart, step-by-step trace, and performance metrics.</p>
+    <div class="tags">
+      <span class="tag t1">📥 FCFS</span>
+      <span class="tag t2">⚡ SJF</span>
+      <span class="tag t3">🔄 Round Robin</span>
+      <span class="tag t4">📊 Live Gantt Chart</span>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <!-- ── Section 01: Algorithm ──────────────────────────────────── -->
+    <div class="section-label">01 • Algorithm</div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,#4D96FF,#C77DFF);"></div>
+      <div class="card-head"><div class="card-icon" style="background:#EEF2FF;">🧠</div> Choose Scheduling Algorithm</div>
+
+      <div class="algo-grid" id="algoGrid">
+
+        <div class="algo-tile sel" data-algo="FCFS" style="--c:#FF6B6B;" onclick="selectAlgo('FCFS',this)">
+          <div class="algo-icon">📥</div>
+          <div class="algo-name">FCFS</div>
+          <div class="algo-desc">Runs processes in the order they arrive</div>
+          <span class="algo-badge">Non-Preemptive</span>
+        </div>
+
+        <div class="algo-tile" data-algo="SJF" style="--c:#4ECDC4;" onclick="selectAlgo('SJF',this)">
+          <div class="algo-icon">⚡</div>
+          <div class="algo-name">SJF</div>
+          <div class="algo-desc">Picks the shortest available job next</div>
+          <span class="algo-badge">Non-Preemptive</span>
+        </div>
+
+        <div class="algo-tile" data-algo="RR" style="--c:#6BCB77;" onclick="selectAlgo('RR',this)">
+          <div class="algo-icon">🔄</div>
+          <div class="algo-name">Round Robin</div>
+          <div class="algo-desc">Each process gets equal time slices in turns</div>
+          <span class="algo-badge">Preemptive</span>
+        </div>
+
+      </div>
+
+      <!-- Quantum (RR only) -->
+      <div class="q-box" id="quantumBox" style="display:none;">
+        <p>⏱ <b>Time Quantum</b> — how long each process runs before being preempted.</p>
+        <div class="quantum-input">
+          <label for="quantumInput">Quantum (units):</label>
+          <input type="number" id="quantumInput" min="1" max="20" value="2" />
+        </div>
+      </div>
+
+      <!-- Algorithm explanation -->
+      <div class="explain-toggle" id="explainToggleWrap">
+        <label class="toggle-label">
+          <input type="checkbox" id="explainToggle" onchange="toggleExplain()" />
+          <span class="toggle-text">📖 Explain the selected algorithm in simple words</span>
+        </label>
+      </div>
+
+      <div class="explain" id="explainBox" style="display:none;"></div>
+    </div>
+
+    <!-- ── Section 02: Process Config ────────────────────────────── -->
+    <div class="section-label">02 • Process Configuration</div>
+    <div class="card" id="configCard">
+      <div class="card-top" style="background:linear-gradient(90deg,#FF6B6B,#FF6B9D);"></div>
+      <div class="card-head"><div class="card-icon" style="background:#FFF1F1;">📊</div> Configure Your Processes</div>
+
+      <div class="num-procs-wrap">
+        <label for="numProcs" class="input-label">Number of processes</label>
+        <input type="number" id="numProcs" min="1" max="50" placeholder="e.g. 3" oninput="generateTable()" />
+      </div>
+
+      <div id="procTableWrap" style="display:none; margin-top:20px;">
+        <div class="table-card">
+          <table id="procTable" class="proc-table">
+            <thead>
+              <tr>
+                <th>Process ID</th>
+                <th>Arrival Time ⏱</th>
+                <th>Burst Time ⚡</th>
+              </tr>
+            </thead>
+            <tbody id="procTableBody"></tbody>
+          </table>
+        </div>
+        <div id="tableWarning" class="warn-msg" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- ── Section 03: Simulate ───────────────────────────────────── -->
+    <div class="section-label">03 • Run Simulation</div>
+    <div class="card">
+      <div class="card-top" style="background:linear-gradient(90deg,#FF6B9D,#C77DFF);"></div>
+      <div class="card-head"><div class="card-icon" style="background:#FDF2FF;">🚀</div> Run Simulation</div>
+      <div class="run-row">
+        <button class="btn-primary" id="runBtn" onclick="runSimulation()">▶&nbsp; Run Simulation</button>
+        <label class="toggle-label step-toggle">
+          <input type="checkbox" id="stepMode" />
+          <span class="toggle-text">🔬 Step-by-step trace</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ── Section 04: Results (injected by JS) ───────────────────── -->
+    <div id="results"></div>
+
+  </div><!-- /container -->
+
+  <!-- ── Footer ───────────────────────────────────────────────── -->
+  <footer class="footer">
+    Built with ❤️ using <b>Flask</b> &nbsp;•&nbsp; CPU Scheduling Visualizer
+    &nbsp;•&nbsp; FCFS &nbsp;·&nbsp; SJF &nbsp;·&nbsp; Round Robin
+  </footer>
+
+  <script>
+    // ── Algorithm metadata ──────────────────────────────────────
+    const ALGOS = {
+      FCFS: {
+        full: "First Come, First Serve",
+        what: "Imagine a queue at a coffee shop — whoever arrives first gets served first. The CPU picks up processes in the order they arrive and runs each one completely before moving to the next. No skipping, no interruptions — pure order.",
+        real: "🏪 Real-life example: A printer queue. Documents are printed exactly in the order they were sent — first sent, first printed.",
+        pros: ["Very simple to implement and understand", "Fair in terms of arrival order", "Zero starvation — every process eventually runs"],
+        cons: ["Convoy effect — a long process can delay many short ones", "Average waiting time can be very high", "Not suitable for interactive or real-time systems"],
+        chips: [["Non-Preemptive","#FFF1F1","#C62828"],["Complexity O(n log n)","#EEF2FF","#283593"],["No Starvation","#F1FFF4","#1B5E20"],["Best: Batch systems","#FFF8F0","#E65100"]],
+        color: "#FF6B6B"
+      },
+      SJF: {
+        full: "Shortest Job First",
+        what: "Picture a doctor who always treats the patient with the quickest procedure first, even if others arrived before. SJF looks at all processes currently waiting and always picks the one that needs the least CPU time. This makes the overall waiting time as low as possible.",
+        real: "🏥 Real-life example: A doctor prioritizing a 5-minute bandage change over a 2-hour surgery when both patients are waiting.",
+        pros: ["Gives the minimum possible average waiting time", "Excellent throughput for short jobs", "Works great when burst times are known"],
+        cons: ["Long processes can starve if short ones keep arriving", "Burst time must be known in advance (hard in practice)", "Not preemptive — a new short job must wait for current job to finish"],
+        chips: [["Non-Preemptive","#FFF1F1","#C62828"],["Complexity O(n²)","#EEF2FF","#283593"],["Starvation Possible","#FFF3E0","#E65100"],["Best: Known burst times","#F1FFF4","#1B5E20"]],
+        color: "#4ECDC4"
+      },
+      RR: {
+        full: "Round Robin",
+        what: "Think of a teacher giving each student exactly 2 minutes to speak, then moving to the next. If a student isn't done, they go back to the end of the line. The CPU gives each process a fixed 'time quantum', and cycles through them all equally. Nobody is left waiting forever.",
+        real: "🎮 Real-life example: A multiplayer game server giving each player exactly 20ms of processing time per cycle — fair for everyone.",
+        pros: ["Fair — every process gets equal CPU share", "No starvation at all", "Great response time for short processes"],
+        cons: ["Too-small quantum causes excessive context switching overhead", "Turnaround time can be high if quantum is poorly chosen", "Performance is very sensitive to quantum size"],
+        chips: [["Preemptive","#F1FFF4","#1B5E20"],["Complexity O(n)","#EEF2FF","#283593"],["No Starvation","#F1FFF4","#1B5E20"],["Best: Time-sharing OS","#EDE7FF","#6A1B9A"]],
+        color: "#6BCB77"
+      }
+    };
+
+    let selectedAlgo = "FCFS";
+
+    // ── Algo selection ──────────────────────────────────────────
+    function selectAlgo(algo, el) {
+      selectedAlgo = algo;
+      document.querySelectorAll(".algo-tile").forEach(t => t.classList.remove("sel"));
+      el.classList.add("sel");
+      document.getElementById("quantumBox").style.display = algo === "RR" ? "block" : "none";
+      if (document.getElementById("explainToggle").checked) renderExplain();
+      clearResults();
+    }
+
+    // ── Explain toggle ───────────────────────────────────────────
+    function toggleExplain() {
+      const box = document.getElementById("explainBox");
+      if (document.getElementById("explainToggle").checked) {
+        renderExplain();
+        box.style.display = "block";
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    function renderExplain() {
+      const info = ALGOS[selectedAlgo];
+      const pros = info.pros.map(p => `<li>${p}</li>`).join("");
+      const cons = info.cons.map(c => `<li>${c}</li>`).join("");
+      const chips = info.chips.map(([t,b,c]) =>
+        `<span class="chip" style="background:${b};color:${c};">${t}</span>`).join("");
+      document.getElementById("explainBox").innerHTML = `
+        <h3>${info.full}</h3>
+        <p>${info.what}</p>
+        <div class="real-life"><p>${info.real}</p></div>
+        <div class="explain-cols">
+          <div class="explain-col pros"><h4>Advantages</h4><ul>${pros}</ul></div>
+          <div class="explain-col cons"><h4>Limitations</h4><ul>${cons}</ul></div>
+        </div>
+        <div class="explain-chips">${chips}</div>
+      `;
+    }
+
+    // ── Process table generation ─────────────────────────────────
+    function generateTable() {
+      const n = parseInt(document.getElementById("numProcs").value);
+      const wrap = document.getElementById("procTableWrap");
+      const body = document.getElementById("procTableBody");
+      if (!n || n < 1 || n > 50) { wrap.style.display = "none"; return; }
+
+      const existing = {};
+      body.querySelectorAll("tr").forEach(row => {
+        const cells = row.querySelectorAll("input");
+        if (cells.length === 2) {
+          const pid = row.dataset.pid;
+          existing[pid] = { arrival: cells[0].value, burst: cells[1].value };
+        }
+      });
+
+      body.innerHTML = "";
+      for (let i = 0; i < n; i++) {
+        const pid = `P${i}`;
+        const prev = existing[pid] || {};
+        const tr = document.createElement("tr");
+        tr.dataset.pid = pid;
+        tr.innerHTML = `
+          <td><span class="pid-badge">${pid}</span></td>
+          <td><input type="number" class="cell-input" min="0" value="${prev.arrival ?? 0}" placeholder="0" /></td>
+          <td><input type="number" class="cell-input" min="1" value="${prev.burst ?? ''}" placeholder="e.g. 5" /></td>
+        `;
+        body.appendChild(tr);
+      }
+      wrap.style.display = "block";
+      clearResults();
+    }
+
+    // ── Validation helpers ───────────────────────────────────────
+    function getProcesses() {
+      const rows = document.querySelectorAll("#procTableBody tr");
+      const result = [];
+      let valid = true;
+      rows.forEach((row, i) => {
+        const inputs = row.querySelectorAll("input");
+        const arrival = parseInt(inputs[0].value);
+        const burst = parseInt(inputs[1].value);
+        if (isNaN(arrival) || arrival < 0) { valid = false; showWarning(`⚠️ Arrival Time for P${i} must be ≥ 0`); }
+        if (isNaN(burst) || burst <= 0)    { valid = false; showWarning(`⚠️ Burst Time for P${i} must be > 0`);  }
+        result.push({ arrival: arrival || 0, burst: burst || 0 });
+      });
+      return valid ? result : null;
+    }
+
+    function showWarning(msg) {
+      const el = document.getElementById("tableWarning");
+      el.textContent = msg;
+      el.style.display = "block";
+    }
+
+    function clearWarning() {
+      const el = document.getElementById("tableWarning");
+      el.style.display = "none";
+    }
+
+    function clearResults() {
+      document.getElementById("results").innerHTML = "";
+    }
+
+    // ── Run simulation ───────────────────────────────────────────
+    async function runSimulation() {
+      clearWarning();
+      const processes = getProcesses();
+      if (!processes) return;
+      if (processes.length === 0) { showWarning("⚠️ Please add at least one process."); return; }
+
+      const quantum = parseInt(document.getElementById("quantumInput").value) || 2;
+      const stepMode = document.getElementById("stepMode").checked;
+
+      const btn = document.getElementById("runBtn");
+      btn.textContent = "⏳  Computing…";
+      btn.disabled = true;
+
+      try {
+        const resp = await fetch("/simulate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ algo: selectedAlgo, quantum, processes })
+        });
+        const data = await resp.json();
+        if (!resp.ok) { showWarning(data.error || "An error occurred"); return; }
+        renderResults(data, stepMode);
+      } catch (e) {
+        showWarning("⚠️ Network error — could not reach server.");
+      } finally {
+        btn.textContent = "▶\u00a0 Run Simulation";
+        btn.disabled = false;
+      }
+    }
+
+    // ── Render results ───────────────────────────────────────────
+    function renderResults(data, stepMode) {
+      const { gantt, rows, steps, cmap, total_t, avg_wt, avg_tat, algo, num_procs } = data;
+      const ainfo = ALGOS[algo];
+      let html = `<div class="section-label">04 • Results</div>`;
+
+      // Success banner
+      html += `
+        <div class="success">
+          <span style="font-size:1.3rem;">✅</span>
+          <div class="success-text">
+            <b>Simulation complete — <span style="color:${ainfo.color};">${ainfo.full}</span></b><br>
+            <span>${num_procs} processes · Total time: ${total_t} units · Algorithm: ${algo === "RR" ? "Preemptive" : "Non-Preemptive"}</span>
+          </div>
+        </div>`;
+
+      // Gantt
+      html += `
+        <div class="card">
+          <div class="card-top" style="background:linear-gradient(90deg,#FFD93D,#FF9F43);"></div>
+          <div class="card-head"><div class="card-icon" style="background:#FFFDE7;">📊</div> Gantt Chart — Execution Timeline</div>
+          <div class="gantt-bg">
+            ${renderGantt(gantt, total_t, cmap)}
+          </div>
+          <div class="legend">
+            ${Object.entries(cmap).map(([p,c]) =>
+              `<div class="leg"><div class="leg-dot" style="background:${c};"></div>${p}</div>`
+            ).join("")}
+          </div>
+        </div>`;
+
+      // Step trace
+      if (stepMode) {
+        html += `
+          <div class="card">
+            <div class="card-top" style="background:linear-gradient(90deg,#4ECDC4,#6BCB77);"></div>
+            <div class="card-head"><div class="card-icon" style="background:#E0FAF8;">🔬</div> Step-by-Step Execution Trace</div>
+            <div class="steps-wrap">
+              ${renderSteps(gantt, steps, algo, cmap)}
+            </div>
+          </div>`;
+      }
+
+      // Results table
+      html += `
+        <div class="card">
+          <div class="card-top" style="background:linear-gradient(90deg,#4D96FF,#4ECDC4);"></div>
+          <div class="card-head"><div class="card-icon" style="background:#EEF2FF;">📋</div> Scheduling Results Table</div>
+          <div class="table-card">
+            <table class="result-table">
+              <thead><tr>
+                <th>Process</th><th>Arrival Time</th><th>Burst Time</th>
+                <th>Completion Time</th><th>Turnaround Time</th><th>Waiting Time</th>
+              </tr></thead>
+              <tbody>
+                ${rows.map(r => `
+                  <tr>
+                    <td><span class="pid-badge">${r.process}</span></td>
+                    <td>${r.arrival}</td><td>${r.burst}</td>
+                    <td>${r.completion}</td><td>${r.turnaround}</td><td>${r.waiting}</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+
+      // Metrics
+      html += `
+        <div class="card">
+          <div class="card-top" style="background:linear-gradient(90deg,#6BCB77,#4ECDC4);"></div>
+          <div class="card-head"><div class="card-icon" style="background:#F1FFF4;">📈</div> Performance Metrics</div>
+          <div class="metrics">
+            <div class="metric mc">
+              <span class="metric-icon">⏱️</span>
+              <div class="metric-v">${avg_wt}</div>
+              <div class="metric-l">Avg Waiting Time</div>
+            </div>
+            <div class="metric mt">
+              <span class="metric-icon">🔄</span>
+              <div class="metric-v">${avg_tat}</div>
+              <div class="metric-l">Avg Turnaround</div>
+            </div>
+            <div class="metric mb">
+              <span class="metric-icon">📅</span>
+              <div class="metric-v">${total_t}</div>
+              <div class="metric-l">Total Time Units</div>
+            </div>
+          </div>
+        </div>`;
+
+      document.getElementById("results").innerHTML = html;
+      document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    // ── Gantt SVG renderer ───────────────────────────────────────
+    function renderGantt(gantt, totalT, cmap) {
+      const W = 860, H = 56, PAD = 4, LBL = 28;
+      const scale = (W - PAD * 2) / totalT;
+      let bars = "", labels = "", ticks = "";
+
+      gantt.forEach(seg => {
+        const x = PAD + seg.start * scale;
+        const w = (seg.end - seg.start) * scale;
+        const dur = seg.end - seg.start;
+        bars += `<rect x="${x}" y="0" width="${w}" height="${H}"
+                   rx="6" fill="${seg.color}" opacity="0.92"
+                   stroke="#fff" stroke-width="2"/>`;
+        if (w > 18) {
+          labels += `<text x="${x + w/2}" y="${H/2 + 5}" text-anchor="middle"
+                       font-family="Plus Jakarta Sans" font-size="12" font-weight="700" fill="#fff">${seg.process}</text>`;
+        }
+      });
+
+      for (let t = 0; t <= totalT; t++) {
+        const x = PAD + t * scale;
+        ticks += `<line x1="${x}" y1="${H}" x2="${x}" y2="${H + 6}" stroke="#9094B8" stroke-width="1"/>
+                  <text x="${x}" y="${H + LBL}" text-anchor="middle"
+                    font-family="JetBrains Mono" font-size="10" fill="#9094B8">${t}</text>`;
+      }
+
+      return `<svg viewBox="0 0 ${W} ${H + LBL + 4}" width="100%" style="overflow:visible;">
+        <g>${bars}</g>
+        <g>${labels}</g>
+        <g>${ticks}</g>
+      </svg>`;
+    }
+
+    // ── Step trace renderer ──────────────────────────────────────
+    function renderSteps(gantt, steps, algo, cmap) {
+      if (algo === "RR" && steps.length > 0) {
+        return steps.map(s => {
+          const qHtml = s.queue.length
+            ? s.queue.map(q => `<span class="q-chip">${q}</span>`).join("")
+            : `<span style="color:#9094B8;font-style:italic;font-size:.82rem;">Empty</span>`;
+          return `<div class="step">
+            <div class="step-t">t = ${s.time} → ${s.time + s.ex}</div>
+            <div><span class="lbl">Running</span>
+              <span class="run-chip" style="background:${cmap[s.run] || '#4ECDC4'};">${s.run}</span></div>
+            <div><span class="lbl">Slice</span>
+              <b>${s.ex} unit${s.ex !== 1 ? "s" : ""}</b></div>
+            <div><span class="lbl">Ready Queue</span>${qHtml}</div>
+          </div>`;
+        }).join("");
+      }
+      return gantt.map(seg => {
+        const dur = seg.end - seg.start;
+        return `<div class="step">
+          <div class="step-t">t = ${seg.start} → ${seg.end}</div>
+          <div><span class="lbl">Running</span>
+            <span class="run-chip" style="background:${seg.color || '#4ECDC4'};">${seg.process}</span></div>
+          <div><span class="lbl">Duration</span>
+            <b>${dur} unit${dur !== 1 ? "s" : ""}</b></div>
+        </div>`;
+      }).join("");
+    }
+  </script>
+</body>
+</html>

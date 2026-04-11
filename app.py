@@ -1,483 +1,162 @@
-import streamlit as st
-import pandas as pd
-import plotly.graph_objects as go
-import time
+from flask import Flask, render_template, request, jsonify
 
-st.set_page_config(
-    page_title="CPU Scheduling Visualizer",
-    page_icon="⚙️",
-    layout="wide",
-    initial_sidebar_state="collapsed",
-)
+app = Flask(__name__)
 
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
-
-html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"], .block-container {
-    background-color: #ffffff !important;
-    font-family: 'Inter', sans-serif !important;
-    color: #555555 !important;
-}
-
-[data-testid="stSidebar"] { display: none !important; }
-[data-testid="stHeader"] { background: transparent !important; }
-.stDeployButton { display: none !important; }
-
-.block-container {
-    padding: 2rem 2rem 4rem !important;
-    max-width: 1000px !important;
-}
-
-/* CARDS */
-[data-testid="stVerticalBlockBorderWrapper"] {
-    border-radius: 12px !important;
-    border: none !important;
-    background: #ffffff !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.03) !important;
-    margin-bottom: 24px !important;
-}
-[data-testid="stVerticalBlockBorderWrapper"] > div {
-    padding: 24px !important;
-}
-
-/* HERO SECTION */
-.hero {
-    background: linear-gradient(135deg, #4FC3F7 0%, #9575CD 100%);
-    border-radius: 12px;
-    padding: 40px 32px;
-    text-align: center;
-    color: #ffffff;
-    box-shadow: 0 8px 24px rgba(79, 195, 247, 0.2);
-    margin-bottom: 32px;
-}
-.hero h1 {
-    font-family: 'Outfit', sans-serif;
-    font-weight: 700;
-    font-size: 2.6rem;
-    margin: 0;
-    color: #ffffff !important;
-}
-.hero p {
-    font-size: 1.1rem;
-    color: #ffffff !important;
-    opacity: 0.95;
-    margin-top: 8px;
-    font-weight: 500;
-}
-
-/* HEADINGS inside cards */
-h3 {
-    font-family: 'Outfit', sans-serif !important;
-    color: #4FC3F7 !important;
-    font-weight: 700 !important;
-    font-size: 1.4rem !important;
-    margin-bottom: 20px !important;
-}
-p, span, div, label {
-    color: #555555 !important;
-}
-
-/* BUTTONS */
-.stButton > button {
-    border-radius: 8px !important;
-    font-family: 'Inter', sans-serif !important;
-    font-weight: 600 !important;
-    font-size: 0.95rem !important;
-    transition: all 0.2s ease !important;
-    border: none !important;
-}
-/* Primary Button (Run) */
-.stButton > button[data-testid="baseButton-primary"] {
-    background: #4DB6AC !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 12px rgba(77, 182, 172, 0.3) !important;
-    padding: 10px 24px !important;
-}
-.stButton > button[data-testid="baseButton-primary"]:hover {
-    background: #26A69A !important;
-    transform: translateY(-1px) !important;
-}
-/* Secondary Buttons */
-.stButton > button[data-testid="baseButton-secondary"] {
-    background: #E1F5FE !important;
-    color: #2196F3 !important;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.02) !important;
-}
-.stButton > button[data-testid="baseButton-secondary"]:hover {
-    background: #B3E5FC !important;
-    transform: translateY(-1px) !important;
-}
-
-/* DATA EDITOR & TABLE */
-[data-testid="stDataFrame"], [data-testid="stDataEditor"] {
-    border-radius: 8px !important;
-    border: 1px solid #EEEEEE !important;
-    background: #ffffff !important;
-    overflow: hidden !important;
-}
-[data-testid="stDataFrame"] > div, [data-testid="stDataEditor"] > div {
-    background: #ffffff !important;
-}
-[data-testid="stDataFrame"] th, [data-testid="stDataEditor"] th {
-    background: #E3F2FD !important;
-    color: #444444 !important;
-    font-weight: 600 !important;
-    border-bottom: 2px solid #EEEEEE !important;
-}
-[data-testid="stDataFrame"] td, [data-testid="stDataEditor"] td {
-    background: #ffffff !important;
-    color: #555555 !important;
-    border-bottom: 1px solid #F9F9F9 !important;
-}
-
-/* Custom Output Table wrapper for strict colors if Streamlit overrides */
-table.dataframe {
-    width: 100%;
-    border-collapse: collapse;
-    background: #ffffff;
-    border-radius: 8px;
-    overflow: hidden;
-}
-table.dataframe th {
-    background: #E3F2FD !important;
-    color: #444444 !important;
-    text-align: left;
-    padding: 10px;
-    font-weight: 600;
-    border: 1px solid #EEEEEE;
-}
-table.dataframe td {
-    background: #ffffff !important;
-    color: #555555 !important;
-    padding: 10px;
-    border: 1px solid #EEEEEE;
-}
-
-/* METRICS HTML */
-.metrics-container {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-top: 10px;
-}
-.metric-card {
-    flex: 1;
-    background: #E0F7FA;
-    border-radius: 12px;
-    padding: 20px 16px;
-    text-align: center;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.02);
-    min-width: 140px;
-}
-.metric-card.purple {
-    background: #EDE7F6;
-}
-.metric-value {
-    font-family: 'Outfit', sans-serif;
-    font-size: 2.4rem;
-    font-weight: 800;
-    color: #4DB6AC;
-    margin-bottom: 4px;
-}
-.metric-card.purple .metric-value {
-    color: #9575CD;
-}
-.metric-label {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #555555;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-}
-</style>
-""", unsafe_allow_html=True)
-
-PROCESS_COLORS = [
-    "#4FC3F7", "#4DB6AC", "#9575CD", "#64B5F6", "#81C784", "#BA68C8", "#4DD0E1", "#81D4FA", "#A1887F", "#F06292"
+COLORS = [
+    "#FF6B6B", "#4ECDC4", "#FFD93D", "#6BCB77", "#4D96FF",
+    "#FF6B9D", "#C77DFF", "#FF9F43", "#48CAE4", "#A8E063"
 ]
 
-if "processes" not in st.session_state:
-    st.session_state.processes = pd.DataFrame({
-        "Process":      ["P0", "P1", "P2", "P3"],
-        "Arrival Time": [0, 2, 4, 6],
-        "Burst Time":   [5, 3, 1, 4],
-    })
-if "quantum" not in st.session_state:
-    st.session_state.quantum = 2
-if "algo" not in st.session_state:
-    st.session_state.algo = "FCFS — First Come First Serve"
+# ── Algorithms ────────────────────────────────────────────────
 
-def run_fcfs(df: pd.DataFrame):
-    procs = df.sort_values("Arrival Time").reset_index(drop=True)
+def fcfs(processes):
+    procs = sorted(processes, key=lambda p: p["arrival"])
     t, gantt, rows = 0, [], []
-    for _, p in procs.iterrows():
-        start = max(t, int(p["Arrival Time"]))
-        end   = start + int(p["Burst Time"])
-        gantt.append({"Process": p["Process"], "Start": start, "End": end})
+    for p in procs:
+        s = max(t, p["arrival"])
+        e = s + p["burst"]
+        gantt.append({"process": p["name"], "start": s, "end": e})
+        ct = e
+        tat = ct - p["arrival"]
+        wt = tat - p["burst"]
         rows.append({
-            "Process":         p["Process"],
-            "Arrival Time":    int(p["Arrival Time"]),
-            "Burst Time":      int(p["Burst Time"]),
-            "Completion Time": end,
-            "Turnaround Time": end - int(p["Arrival Time"]),
-            "Waiting Time":    end - int(p["Arrival Time"]) - int(p["Burst Time"]),
+            "process": p["name"], "arrival": p["arrival"],
+            "burst": p["burst"], "completion": ct,
+            "turnaround": tat, "waiting": wt
         })
-        t = end
-    return gantt, pd.DataFrame(rows), []
+        t = e
+    return gantt, rows, []
 
-def run_sjf(df: pd.DataFrame):
-    procs = df.to_dict("records")
+
+def sjf(processes):
+    procs = [dict(p) for p in processes]
     done, gantt, rows, t = set(), [], [], 0
     while len(done) < len(procs):
-        ready = [p for p in procs if int(p["Arrival Time"]) <= t and p["Process"] not in done]
+        ready = [p for p in procs if p["arrival"] <= t and p["name"] not in done]
         if not ready:
             t += 1
             continue
-        chosen = min(ready, key=lambda x: int(x["Burst Time"]))
-        start, end = t, t + int(chosen["Burst Time"])
-        gantt.append({"Process": chosen["Process"], "Start": start, "End": end})
+        c = min(ready, key=lambda x: x["burst"])
+        s, e = t, t + c["burst"]
+        gantt.append({"process": c["name"], "start": s, "end": e})
+        ct = e
+        tat = ct - c["arrival"]
+        wt = tat - c["burst"]
         rows.append({
-            "Process":         chosen["Process"],
-            "Arrival Time":    int(chosen["Arrival Time"]),
-            "Burst Time":      int(chosen["Burst Time"]),
-            "Completion Time": end,
-            "Turnaround Time": end - int(chosen["Arrival Time"]),
-            "Waiting Time":    end - int(chosen["Arrival Time"]) - int(chosen["Burst Time"]),
+            "process": c["name"], "arrival": c["arrival"],
+            "burst": c["burst"], "completion": ct,
+            "turnaround": tat, "waiting": wt
         })
-        done.add(chosen["Process"])
-        t = end
-    return gantt, pd.DataFrame(rows), []
+        done.add(c["name"])
+        t = e
+    return gantt, rows, []
 
-def run_rr(df: pd.DataFrame, quantum: int):
-    procs   = df.sort_values("Arrival Time").reset_index(drop=True).to_dict("records")
-    rem     = {p["Process"]: int(p["Burst Time"])   for p in procs}
-    done, gantt = set(), []
-    queue, in_q = [], set()
-    t = 0
 
+def rr(processes, quantum):
+    procs = sorted(processes, key=lambda p: p["arrival"])
+    rem = {p["name"]: p["burst"] for p in procs}
+    done, gantt, steps = set(), [], []
+    queue, inq, t = [], set(), 0
     for p in procs:
-        if int(p["Arrival Time"]) <= t:
-            queue.append(p["Process"])
-            in_q.add(p["Process"])
-
+        if p["arrival"] <= t:
+            queue.append(p["name"])
+            inq.add(p["name"])
     while len(done) < len(procs):
         if not queue:
             t += 1
             for p in procs:
-                pid = p["Process"]
-                if int(p["Arrival Time"]) <= t and pid not in in_q and pid not in done:
-                    queue.append(pid)
-                    in_q.add(pid)
+                if p["arrival"] <= t and p["name"] not in inq and p["name"] not in done:
+                    queue.append(p["name"])
+                    inq.add(p["name"])
             continue
-
-        pid    = queue.pop(0)
-        exec_t = min(quantum, rem[pid])
-        start, end = t, t + exec_t
-        gantt.append({"Process": pid, "Start": start, "End": end})
-        rem[pid] -= exec_t
-        t = end
-
+        pid = queue.pop(0)
+        ex = min(quantum, rem[pid])
+        s, e = t, t + ex
+        gantt.append({"process": pid, "start": s, "end": e})
+        steps.append({"time": s, "run": pid, "ex": ex, "queue": list(queue)})
+        rem[pid] -= ex
+        t = e
         for p in procs:
-            ppid = p["Process"]
-            if int(p["Arrival Time"]) <= t and ppid not in in_q and ppid not in done:
-                queue.append(ppid)
-                in_q.add(ppid)
-
+            if p["arrival"] <= t and p["name"] not in inq and p["name"] not in done:
+                queue.append(p["name"])
+                inq.add(p["name"])
         if rem[pid] > 0:
             queue.append(pid)
         else:
             done.add(pid)
-
     rows = []
     for p in procs:
-        ct = max(g["End"] for g in gantt if g["Process"] == p["Process"])
+        ct = max(g["end"] for g in gantt if g["process"] == p["name"])
+        tat = ct - p["arrival"]
+        wt = tat - p["burst"]
         rows.append({
-            "Process":         p["Process"],
-            "Arrival Time":    int(p["Arrival Time"]),
-            "Burst Time":      int(p["Burst Time"]),
-            "Completion Time": ct,
-            "Turnaround Time": ct - int(p["Arrival Time"]),
-            "Waiting Time":    ct - int(p["Arrival Time"]) - int(p["Burst Time"]),
+            "process": p["name"], "arrival": p["arrival"],
+            "burst": p["burst"], "completion": ct,
+            "turnaround": tat, "waiting": wt
         })
-    return gantt, pd.DataFrame(rows), []
+    return gantt, rows, steps
 
-def compute(df, algo, quantum=2):
-    if "FCFS" in algo:
-        return run_fcfs(df)
-    elif "SJF" in algo:
-        return run_sjf(df)
-    else:
-        return run_rr(df, quantum)
 
-def draw_gantt(gantt: list, df: pd.DataFrame) -> go.Figure:
-    processes = df["Process"].tolist()
-    color_map = {p: PROCESS_COLORS[i % len(PROCESS_COLORS)] for i, p in enumerate(processes)}
-    max_t     = max(s["End"] for s in gantt) + 1 if len(gantt) > 0 else 10
+def compute(processes, algo, quantum=2):
+    if algo == "FCFS":
+        return fcfs(processes)
+    if algo == "SJF":
+        return sjf(processes)
+    return rr(processes, quantum)
 
-    fig = go.Figure()
 
+# ── Routes ───────────────────────────────────────────────────
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+@app.route("/simulate", methods=["POST"])
+def simulate():
+    data = request.get_json()
+    algo = data.get("algo", "FCFS")
+    quantum = int(data.get("quantum", 2))
+    raw = data.get("processes", [])
+
+    processes = []
+    for i, p in enumerate(raw):
+        try:
+            arrival = int(p.get("arrival", 0))
+            burst = int(p.get("burst", 0))
+        except (ValueError, TypeError):
+            return jsonify({"error": f"Invalid values for P{i}"}), 400
+        if burst <= 0:
+            return jsonify({"error": f"Burst Time for P{i} must be > 0"}), 400
+        if arrival < 0:
+            return jsonify({"error": f"Arrival Time for P{i} must be ≥ 0"}), 400
+        processes.append({"name": f"P{i}", "arrival": arrival, "burst": burst})
+
+    gantt, rows, steps = compute(processes, algo, quantum)
+
+    # Assign colours
+    cmap = {p["name"]: COLORS[i % len(COLORS)] for i, p in enumerate(processes)}
     for seg in gantt:
-        pid  = seg["Process"]
-        dur  = seg["End"] - seg["Start"]
-        col  = color_map.get(pid, "#4FC3F7")
-        fig.add_trace(go.Bar(
-            name=pid,
-            x=[dur],
-            y=[""],
-            base=[seg["Start"]],
-            orientation="h",
-            marker=dict(color=col, line=dict(color="#ffffff", width=2)),
-            text=pid if dur >= 0.5 else "",
-            textposition="inside",
-            insidetextanchor="middle",
-            textfont=dict(color="#ffffff", size=14, family="Outfit", weight="bold"),
-            hovertemplate=(
-                f"<b><span style='color:#ffffff'>{pid}</span></b><br>"
-                f"<span style='color:#ffffff'>Start : {seg['Start']}</span><br>"
-                f"<span style='color:#ffffff'>End   : {seg['End']}</span><br>"
-                f"<span style='color:#ffffff'>Burst : {dur}</span><extra></extra>"
-            ),
-            showlegend=False,
-        ))
+        seg["color"] = cmap[seg["process"]]
 
-    fig.update_layout(
-        barmode="stack",
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
-        font=dict(family="Inter", color="#555555", size=13),
-        xaxis=dict(
-            title="Timeline (Units)",
-            gridcolor="#EEEEEE",
-            showgrid=True,
-            tickmode="linear",
-            dtick=1,
-            range=[0, max_t],
-            title_font=dict(size=13, color="#555555", family="Outfit"),
-            tickfont=dict(size=12, color="#555555"),
-            zeroline=False,
-        ),
-        yaxis=dict(showgrid=False, showticklabels=False, fixedrange=True),
-        height=130,
-        margin=dict(l=10, r=10, t=10, b=40),
-        bargap=0.3,
-        hoverlabel=dict(bgcolor="#9575CD", font_size=13)
-    )
-    return fig
+    total_t = max(s["end"] for s in gantt)
+    avg_wt = round(sum(r["waiting"] for r in rows) / len(rows), 2)
+    avg_tat = round(sum(r["turnaround"] for r in rows) / len(rows), 2)
 
-# ─────────────────────────────────────────────
-# LAYOUT RENDERING
-# ─────────────────────────────────────────────
-
-st.markdown("""
-<div class="hero">
-  <h1>⚙️ CPU Scheduling Visualizer</h1>
-  <p>Interactive simulation with real-time Gantt chart</p>
-</div>
-""", unsafe_allow_html=True)
-
-with st.container(border=True):
-    st.markdown("<h3>Algorithm Selection</h3>", unsafe_allow_html=True)
-    algo = st.selectbox(
-        "Choose an Algorithm",
-        ["FCFS — First Come First Serve", "SJF — Shortest Job First (Non-Preemptive)", "Round Robin"],
-        index=["FCFS — First Come First Serve", "SJF — Shortest Job First (Non-Preemptive)", "Round Robin"].index(st.session_state.algo),
-        label_visibility="collapsed"
-    )
-    st.session_state.algo = algo
-
-    if "Round Robin" in algo:
-        st.session_state.quantum = st.slider("Time Quantum", min_value=1, max_value=10, value=st.session_state.quantum)
+    return jsonify({
+        "gantt": gantt,
+        "rows": rows,
+        "steps": steps,
+        "cmap": cmap,
+        "total_t": total_t,
+        "avg_wt": avg_wt,
+        "avg_tat": avg_tat,
+        "algo": algo,
+        "num_procs": len(processes),
+    })
 
 
-with st.container(border=True):
-    st.markdown("<h3>Input Table</h3>", unsafe_allow_html=True)
-    
-    ca, cb, cc = st.columns(3)
-    with ca:
-        if st.button("➕ Add Process", use_container_width=True):
-            n = len(st.session_state.processes)
-            st.session_state.processes = pd.concat([
-                st.session_state.processes,
-                pd.DataFrame({"Process": [f"P{n}"], "Arrival Time": [0], "Burst Time": [1]})
-            ], ignore_index=True)
-            st.rerun()
-    with cb:
-        if st.button("➖ Remove Last", use_container_width=True):
-            if len(st.session_state.processes) > 1:
-                st.session_state.processes = st.session_state.processes.iloc[:-1].reset_index(drop=True)
-                st.rerun()
-    with cc:
-        if st.button("🔄 Reset", use_container_width=True):
-            st.session_state.processes = pd.DataFrame({
-                "Process":      ["P0", "P1", "P2", "P3"],
-                "Arrival Time": [0, 2, 4, 6],
-                "Burst Time":   [5, 3, 1, 4],
-            })
-            st.rerun()
-
-    edited = st.data_editor(
-        st.session_state.processes,
-        column_config={
-            "Process":      st.column_config.TextColumn("Process ID", disabled=True),
-            "Arrival Time": st.column_config.NumberColumn("Arrival Time", min_value=0, step=1),
-            "Burst Time":   st.column_config.NumberColumn("Burst Time",   min_value=1, step=1),
-        },
-        use_container_width=True,
-        hide_index=True,
-        num_rows="fixed",
-    )
-
-    valid = True
-    if edited["Burst Time"].le(0).any():
-        st.error("Burst Time must be >= 1 for every process.")
-        valid = False
-    if edited["Arrival Time"].lt(0).any():
-        st.error("Arrival Time cannot be negative.")
-        valid = False
-    if valid:
-        st.session_state.processes = edited
-
-
-with st.container(border=True):
-    st.markdown("<h3>Simulation Controls</h3>", unsafe_allow_html=True)
-    run = st.button("▶ Run Simulation", type="primary", use_container_width=True)
-
-if run and valid:
-    df      = st.session_state.processes.copy()
-    quantum = st.session_state.quantum
-
-    with st.spinner("Computing schedule…"):
-        time.sleep(0.1)
-        gantt, result, _ = compute(df, algo, quantum)
-
-    with st.container(border=True):
-        st.markdown("<h3>Gantt Chart</h3>", unsafe_allow_html=True)
-        st.plotly_chart(draw_gantt(gantt, df), use_container_width=True, config={"displayModeBar": False})
-
-    c_left, c_right = st.columns([1.5, 1])
-    
-    with c_left:
-        with st.container(border=True):
-            st.markdown("<h3>Output Table</h3>", unsafe_allow_html=True)
-            st.markdown(result.to_html(classes="dataframe", index=False), unsafe_allow_html=True)
-            
-    with c_right:
-        with st.container(border=True):
-            st.markdown("<h3>Metrics</h3>", unsafe_allow_html=True)
-            avg_wt  = result["Waiting Time"].mean()
-            avg_tat = result["Turnaround Time"].mean()
-            
-            html_metrics = f"""
-            <div class="metrics-container">
-                <div class="metric-card">
-                    <div class="metric-value">{avg_wt:.2f}</div>
-                    <div class="metric-label">Avg Waiting Time</div>
-                </div>
-                <div class="metric-card purple">
-                    <div class="metric-value">{avg_tat:.2f}</div>
-                    <div class="metric-label">Avg Turnaround Time</div>
-                </div>
-            </div>
-            """
-            st.markdown(html_metrics, unsafe_allow_html=True)
+if __name__ == "__main__":
+    import os
+    port = int(os.environ.get("PORT", 10000))
+    app.run(host="0.0.0.0", port=port)

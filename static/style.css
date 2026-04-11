@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap');
 
+/* Design tokens — change these to retheme the whole app */
 :root {
   --bg:        #F4F6FB;
   --surface:   #FFFFFF;
@@ -14,9 +15,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
 html { scroll-behavior: smooth; }
-
 body {
   font-family: 'Plus Jakarta Sans', sans-serif;
   background: var(--bg);
@@ -26,12 +25,10 @@ body {
   min-height: 100vh;
 }
 
-.container {
-  max-width: 940px;
-  margin: 0 auto;
-  padding: 0 1.4rem 6rem;
-}
+/* Main content wrapper */
+.container { max-width: 940px; margin: 0 auto; padding: 0 1.4rem 6rem; }
 
+/* Numbered section dividers (e.g. "01 • Algorithm") */
 .section-label {
   font-family: 'JetBrains Mono', monospace;
   font-size: .65rem; font-weight: 600;
@@ -45,7 +42,7 @@ body {
   background: linear-gradient(90deg, transparent, var(--border), transparent);
 }
 
-/* ── Hero ──────────────────────────────────────────────────── */
+/* Hero banner */
 .hero {
   background: linear-gradient(135deg, #EEF2FF 0%, #F5EEFF 35%, #EFF8FF 65%, #EDFFF9 100%);
   border: 1.5px solid rgba(255,255,255,.95);
@@ -56,6 +53,7 @@ body {
   box-shadow: 0 12px 56px rgba(92,107,192,.13);
   position: relative; overflow: hidden; text-align: center;
 }
+/* Soft glowing orbs in the background */
 .hero-orb {
   position: absolute; border-radius: 50%;
   animation: pulse 6s ease-in-out infinite alternate;
@@ -80,7 +78,6 @@ body {
   background: rgba(92,107,192,.08); border: 1.5px solid rgba(92,107,192,.18);
   padding: 5px 16px; border-radius: 100px; margin-bottom: 16px;
 }
-
 .hero-title {
   font-size: clamp(2rem, 5vw, 3rem);
   font-weight: 700; letter-spacing: -1.5px; line-height: 1.12;
@@ -92,10 +89,7 @@ body {
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
-.hero-sub {
-  font-size: 1.02rem; color: var(--muted); line-height: 1.7;
-  max-width: 540px; margin: 0 auto 28px;
-}
+.hero-sub { font-size: 1.02rem; color: var(--muted); line-height: 1.7; max-width: 540px; margin: 0 auto 28px; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .tag {
   padding: 6px 15px; border-radius: 100px;
@@ -109,7 +103,7 @@ body {
 .t3 { background:#FFFDE7; border: 1.5px solid #FFF176; color:#F57F17; }
 .t4 { background:#EDE7FF; border: 1.5px solid #CE93D8; color:#6A1B9A; }
 
-/* ── Cards ─────────────────────────────────────────────────── */
+/* White cards that wrap each section */
 .card {
   background: var(--surface);
   border: 1.5px solid var(--border);
@@ -120,22 +114,15 @@ body {
   transition: box-shadow .22s;
 }
 .card:hover { box-shadow: var(--shadow-md); }
-.card-top {
-  position: absolute; top: 0; left: 0; right: 0;
-  height: 4px; border-radius: 22px 22px 0 0;
-}
+.card-top { position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 22px 22px 0 0; }
 .card-head {
   font-size: 1.08rem; font-weight: 700;
   color: var(--text); display: flex; align-items: center;
   gap: 12px; margin-bottom: 20px;
 }
-.card-icon {
-  width: 36px; height: 36px; border-radius: 11px;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 1rem; flex-shrink: 0;
-}
+.card-icon { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
 
-/* ── Algo tiles ────────────────────────────────────────────── */
+/* 3-column grid for algorithm selection tiles */
 .algo-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 4px; }
 .algo-tile {
   border-radius: 18px; padding: 22px 20px;
@@ -151,11 +138,7 @@ body {
   box-shadow: 0 8px 32px color-mix(in srgb, var(--c) 24%, transparent);
   transform: translateY(-3px);
 }
-.algo-tile:hover:not(.sel) {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-  background: #FFFFFF;
-}
+.algo-tile:hover:not(.sel) { transform: translateY(-3px); box-shadow: var(--shadow-md); background: #FFFFFF; }
 .algo-icon { font-size: 1.6rem; margin-bottom: 12px; }
 .algo-name { font-size: .95rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
 .algo-desc { font-size: .73rem; color: var(--muted); line-height: 1.45; margin-bottom: 11px; }
@@ -167,7 +150,7 @@ body {
   border: 1.5px solid color-mix(in srgb, var(--c) 25%, transparent);
 }
 
-/* ── Quantum box ───────────────────────────────────────────── */
+/* Quantum box — only visible for Round Robin */
 .q-box {
   background: linear-gradient(135deg,#FFFDE7,#FFFBF0);
   border: 1.5px solid #FFE082; border-radius: 15px;
@@ -183,23 +166,16 @@ body {
   color: var(--text); background: #fff;
   transition: border-color .2s, box-shadow .2s;
 }
-.quantum-input input:focus {
-  outline: none; border-color: #F9A825;
-  box-shadow: 0 0 0 3px rgba(249,168,37,.18);
-}
+.quantum-input input:focus { outline: none; border-color: #F9A825; box-shadow: 0 0 0 3px rgba(249,168,37,.18); }
 
-/* ── Explain toggle ────────────────────────────────────────── */
-.toggle-label {
-  display: inline-flex; align-items: center; gap: 10px;
-  cursor: pointer; user-select: none;
-}
+/* Custom toggle switch used for explain + step-by-step */
+.toggle-label { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
 .toggle-label input[type="checkbox"] {
   width: 38px; height: 22px;
   appearance: none; -webkit-appearance: none;
   background: #DDE0FF; border-radius: 100px;
   position: relative; cursor: pointer;
-  transition: background .2s;
-  flex-shrink: 0;
+  transition: background .2s; flex-shrink: 0;
 }
 .toggle-label input[type="checkbox"]:checked { background: #667EEA; }
 .toggle-label input[type="checkbox"]::before {
@@ -213,7 +189,7 @@ body {
 .toggle-text { font-size: .87rem; font-weight: 600; color: #3A3D5C; }
 #explainToggleWrap { margin-top: 18px; }
 
-/* ── Explanation block ─────────────────────────────────────── */
+/* Panel that appears when the explain toggle is switched on */
 .explain {
   background: linear-gradient(135deg,#F8FBFF,#FDF5FF);
   border: 1.5px solid #D6E4FF; border-radius: 18px;
@@ -239,12 +215,9 @@ body {
 }
 .real-life p { font-size: .85rem; color: #BF360C; margin: 0; }
 
-/* ── Number of processes input ─────────────────────────────── */
+/* Process count input */
 .num-procs-wrap { margin-top: 4px; }
-.input-label {
-  display: block; font-size: .87rem; font-weight: 600;
-  color: #3A3D5C; margin-bottom: 8px;
-}
+.input-label { display: block; font-size: .87rem; font-weight: 600; color: #3A3D5C; margin-bottom: 8px; }
 #numProcs {
   width: 100%; max-width: 320px; padding: 13px 18px;
   border: 2px solid #B3D9F7; border-radius: 13px;
@@ -252,43 +225,35 @@ body {
   color: var(--text); background: #fff;
   transition: border-color .2s, box-shadow .2s;
 }
-#numProcs:focus {
-  outline: none; border-color: #667EEA;
-  box-shadow: 0 0 0 3.5px rgba(102,126,234,.18);
-}
+#numProcs:focus { outline: none; border-color: #667EEA; box-shadow: 0 0 0 3.5px rgba(102,126,234,.18); }
 
-/* ── Process table ─────────────────────────────────────────── */
+/* Table wrapper used for both proc-table input and result-table */
 .table-card {
   background: linear-gradient(135deg, #EEF2FF 0%, #F5EDFF 100%);
   border-radius: 22px; padding: 20px;
   box-shadow: 0 8px 40px rgba(102,126,234,.10);
-  border: 1.5px solid #D4DCFF;
-  overflow: auto;
+  border: 1.5px solid #D4DCFF; overflow: auto;
 }
 .proc-table, .result-table {
   width: 100%; border-collapse: separate; border-spacing: 0;
   border-radius: 14px; overflow: hidden;
-  background: #fff;
-  box-shadow: 0 4px 20px rgba(0,0,0,.05);
+  background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,.05);
 }
 .proc-table th, .result-table th {
   background: linear-gradient(135deg, #667EEA 0%, #9575CD 100%);
   color: #fff; font-weight: 700; text-align: center;
-  padding: 14px 18px; font-size: .88rem; letter-spacing: .4px;
-  border-bottom: none;
+  padding: 14px 18px; font-size: .88rem; letter-spacing: .4px; border-bottom: none;
 }
 .proc-table td, .result-table td {
   background: #fff; color: #333; text-align: center;
-  padding: 12px 18px; border-bottom: 1px solid #EEF2FF;
-  font-size: .9rem;
+  padding: 12px 18px; border-bottom: 1px solid #EEF2FF; font-size: .9rem;
 }
 .proc-table tbody tr:nth-child(even) td,
 .result-table tbody tr:nth-child(even) td { background: #F7F9FF; }
 .proc-table tbody tr:hover td,
-.result-table tbody tr:hover td {
-  background: #E8F0FE; transition: background .18s;
-}
+.result-table tbody tr:hover td { background: #E8F0FE; transition: background .18s; }
 
+/* Number inputs inside the process table */
 .cell-input {
   width: 100%; padding: 8px 12px;
   border: 1.5px solid #D4DCFF; border-radius: 9px;
@@ -296,19 +261,17 @@ body {
   color: var(--text); background: #FAFBFF;
   text-align: center; transition: border-color .18s, box-shadow .18s;
 }
-.cell-input:focus {
-  outline: none; border-color: #667EEA;
-  box-shadow: 0 0 0 3px rgba(102,126,234,.15);
-  background: #fff;
-}
+.cell-input:focus { outline: none; border-color: #667EEA; box-shadow: 0 0 0 3px rgba(102,126,234,.15); background: #fff; }
 .cell-input::-webkit-inner-spin-button, .cell-input::-webkit-outer-spin-button { opacity: .6; }
 
+/* Small coloured badge showing the process ID */
 .pid-badge {
   display: inline-block; padding: 3px 12px; border-radius: 100px;
   background: #EEF2FF; color: #283593;
   font-size: .82rem; font-weight: 700; font-family: 'JetBrains Mono', monospace;
 }
 
+/* Validation error message below the table */
 .warn-msg {
   background: #FFF3E0; border: 1.5px solid #FFCC80;
   color: #E65100; border-radius: 12px;
@@ -316,28 +279,22 @@ body {
   font-size: .87rem; font-weight: 600;
 }
 
-/* ── Run button ────────────────────────────────────────────── */
-.run-row {
-  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
-}
+/* Run button row */
+.run-row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .btn-primary {
   padding: 14px 32px; border-radius: 13px;
   background: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
   color: #fff; border: none; cursor: pointer;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: .95rem; font-weight: 700;
-  letter-spacing: .2px;
+  font-size: .95rem; font-weight: 700; letter-spacing: .2px;
   box-shadow: 0 6px 24px rgba(102,126,234,.40);
   transition: transform .2s, box-shadow .2s;
 }
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-3px) scale(1.02);
-  box-shadow: 0 12px 36px rgba(102,126,234,.50);
-}
+.btn-primary:hover:not(:disabled) { transform: translateY(-3px) scale(1.02); box-shadow: 0 12px 36px rgba(102,126,234,.50); }
 .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
 .step-toggle { margin-left: 4px; }
 
-/* ── Success banner ────────────────────────────────────────── */
+/* Green banner shown after a successful simulation */
 .success {
   background: linear-gradient(135deg,#F0FFF6,#E6FFF2);
   border: 1.5px solid #81D4A4; border-radius: 16px;
@@ -345,16 +302,15 @@ body {
   gap: 14px; flex-wrap: wrap; margin-bottom: 22px;
   box-shadow: 0 4px 18px rgba(56,142,60,.08);
 }
-.success-text b { font-size: .97rem; }
+.success-text b    { font-size: .97rem; }
 .success-text span { font-size: .81rem; color: var(--muted); }
 
-/* ── Gantt chart ───────────────────────────────────────────── */
+/* Gantt chart container */
 .gantt-bg {
   background: linear-gradient(135deg,#F8FAFF,#FBF7FF);
   border-radius: 16px; padding: 18px 12px 12px;
   border: 1.5px solid var(--border);
-  box-shadow: inset 0 1px 3px rgba(92,107,192,.04);
-  overflow: auto;
+  box-shadow: inset 0 1px 3px rgba(92,107,192,.04); overflow: auto;
 }
 .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .leg {
@@ -365,7 +321,7 @@ body {
 }
 .leg-dot { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
 
-/* ── Steps trace ───────────────────────────────────────────── */
+/* Step-by-step trace rows */
 .steps-wrap { display: flex; flex-direction: column; gap: 8px; }
 .step {
   background: #F0FFFE; border: 1.5px solid #80CBC4;
@@ -377,26 +333,18 @@ body {
 .step-t {
   font-family: 'JetBrains Mono', monospace; font-size: .84rem;
   font-weight: 600; color: #00695C;
-  background: #E0FAF8; border-radius: 9px; padding: 5px 13px;
-  white-space: nowrap;
+  background: #E0FAF8; border-radius: 9px; padding: 5px 13px; white-space: nowrap;
 }
-.run-chip {
-  border-radius: 100px; padding: 4px 15px;
-  font-size: .8rem; font-weight: 700; color: #fff;
-}
+.run-chip { border-radius: 100px; padding: 4px 15px; font-size: .8rem; font-weight: 700; color: #fff; }
 .q-chip {
   background: #EDE9FE; border: 1.5px solid #C4B5FD; color: #5B21B6;
   border-radius: 100px; padding: 2px 10px;
-  font-size: .74rem; font-weight: 700; margin: 2px;
-  display: inline-block;
+  font-size: .74rem; font-weight: 700; margin: 2px; display: inline-block;
 }
-.lbl {
-  font-size: .69rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .7px;
-  color: var(--muted); display: block; margin-bottom: 4px;
-}
+/* Small uppercase label above a value inside a step row */
+.lbl { font-size: .69rem; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); display: block; margin-bottom: 4px; }
 
-/* ── Metrics ───────────────────────────────────────────────── */
+/* Performance metric cards */
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px,1fr)); gap: 16px; }
 .metric {
   border-radius: 18px; padding: 24px 18px 20px; text-align: center;
@@ -405,8 +353,8 @@ body {
 }
 .metric:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
 .metric-icon { font-size: 1.5rem; margin-bottom: 8px; display: block; }
-.metric-v { font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 6px; }
-.metric-l { font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .9px; color: var(--muted); }
+.metric-v    { font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 6px; }
+.metric-l    { font-size: .67rem; font-weight: 700; text-transform: uppercase; letter-spacing: .9px; color: var(--muted); }
 .mc { background: linear-gradient(135deg,#FFF4F4,#FFF0F8); border-color:#F8C0C0; box-shadow:0 4px 18px rgba(198,40,40,.06); }
 .mc .metric-v { color: #C62828; }
 .mt { background: linear-gradient(135deg,#E0FAF8,#EBF9F4); border-color:#7ECEC6; box-shadow:0 4px 18px rgba(0,105,92,.07); }
@@ -414,8 +362,7 @@ body {
 .mb { background: linear-gradient(135deg,#EEF2FF,#F0EDFF); border-color:#B8C4F0; box-shadow:0 4px 18px rgba(40,53,147,.07); }
 .mb .metric-v { color: #283593; }
 
-
-/* ── Responsive ────────────────────────────────────────────── */
+/* Responsive tweaks */
 @media (max-width: 700px) {
   .hero { padding: 30px 22px 26px; text-align: left; }
   .tags { justify-content: flex-start; }

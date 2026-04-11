@@ -7,7 +7,7 @@ COLORS = [
     "#FF6B9D", "#C77DFF", "#FF9F43", "#48CAE4", "#A8E063"
 ]
 
-# ── Algorithms ────────────────────────────────────────────────
+#Algorithms
 
 def fcfs(processes):
     procs = sorted(processes, key=lambda p: p["arrival"])
